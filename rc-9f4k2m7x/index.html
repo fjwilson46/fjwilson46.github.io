@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow,noarchive"><title>Rent Quote Check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3ed;color:#1c3027;font:16px/1.45 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:22px 16px 48px}header{background:#173a2f;color:#fff;padding:32px 26px;border-radius:23px}h1{font:700 clamp(34px,6vw,61px)/1.06 Georgia,serif;margin:6px 0 10px}h2,h3,p{margin:0 0 8px}.eyebrow{font-size:.74em;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#cbe8c9}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}article,.results{border:1px solid #ccd6c9;border-radius:19px;background:#fff;padding:18px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.fields label{display:flex;flex-direction:column;gap:5px;font-size:.87em;font-weight:650}.fields input,.fields select,textarea{font:inherit;color:inherit;border:1px solid #87988d;border-radius:9px;padding:8px;width:100%;min-height:42px;background:#fff}.wide{grid-column:1/-1}.section{grid-column:1/-1;margin:10px 0 0;padding-top:10px;border-top:1px solid #dfe7dc;font-size:1em}.results{margin-top:15px}.card{padding:11px 0;border-top:1px solid #dfe7dc}.metric{display:block;font-size:1.17em;font-weight:780}.fine{font-size:.85em;color:#455c50}.alerts{background:#fbf1d9;border-radius:10px;padding:10px 15px;margin-top:8px}.alerts ul{padding-left:20px;margin:5px 0}button{color:#fff;background:#173a2f;border:1px solid #173a2f;border-radius:999px;min-height:44px;padding:8px 15px;font:inherit;font-weight:680;cursor:pointer}button.secondary{color:#173a2f;background:white}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b05620;outline-offset:2px}summary{font-weight:700;cursor:pointer}textarea{margin-top:10px}footer{margin-top:17px}@media(max-width:690px){.grid{grid-template-columns:1fr}}@media(max-width:360px){.fields{grid-template-columns:1fr}}
+</style></head><body><main><header><div class="eyebrow">Renters first</div><h1>Rent Quote Check</h1><p>Compare two written apartment quotes before you pay to apply.</p></header>
+<div class="toolbar"><button id="sample">Load two sample quotes</button><button id="reset" class="secondary">Clear both</button></div>
+<p class="fine">Leave unknown amounts blank. Type 0 only when the quote confirms no charge. Use a nickname for each quote and skip names, addresses, or application details.</p>
+<div id="inputs" class="grid"></div>
+<div id="compare"></div><section class="results"><h2>Side-by-side costs</h2><p class="fine">Estimates from your entries. Compare quotes for the same move date and review the lease term and special conditions.</p><div id="results" class="grid"></div></section>
+<section class="results"><h2>Questions to ask before paying</h2><p class="fine">Up to three per quote, biggest gaps first. Nothing is sent; copy and send them yourself.</p><textarea id="questions" rows="7" readonly aria-label="Questions to ask the leasing office"></textarea><button id="copy" class="secondary">Copy questions</button><p id="copyStatus" class="fine" role="status"></p></section>
+<footer class="fine">Nothing you type is sent or saved. Not a listing feed, application tool, or lease review.</footer></main>
+<script id="math">
+// v0.6 (Dec 13): when the cash total comes from the office quote (items incomplete), an unconfirmed overlap with a one-time parking fee is shown as "plus the fee if not included" instead of being added as exact. It asks the office and blocks a cash winner in the side-by-side.
+// v0.5 (Dec 11): parking inclusion is asked per fee (one-time vs monthly), so a monthly fee already inside the extras no longer hides a separate one-time fee, and the reverse. An office total that itemizes the one-time parking fee reconciles instead of showing a false mismatch. The old single pCounted answer still works as a fallback.
+// v0.4 (Dec 11): optional Parking section. Confirmed parking fees not already in the quote are added once (one-time to cash through keys, monthly to the monthly cost and average); "already counted" adds nothing; "not sure" keeps totals as a known floor and asks. Guest rules never touch totals.
+// v0.3 (Dec 8): known application amounts count toward the office total floor even when part is blank; scope question never shows $0.
+// v0.2 (Dec 8): office total basis (includes application yes/no/not sure), below-known and invalid-input gates.
+// v0.1 (Dec 8): accepts $1,380.00; office total box (compared, never added); flags an all-in
+// total typed as rent; cross-quote date and term check; at most 3 questions with a header.
+const fields=[
+['name','Quote nickname',0,'text'],['unit','Unit or floor plan',0,'text'],['date','Quote date',0,'date'],['expires','Quote expires',0,'date'],['move','Target move-in',0,'date'],['term','Lease length (months)',0,'int'],['rent','Base monthly rent',0,'money'],['required','Other required monthly fees',0,'money'],['extras','Monthly pet / parking you’ll use',0,'money'],['utilities','Estimated monthly utilities not already included',0,'money'],['people','Number of applicants',0,'int'],['per','Application fee per adult',0,'money'],['appUnit','One-time application charge per unit',0,'money'],['upfront','Rent due by key pickup, rent only, after any credit already taken off by then',1,'money'],['moveFees','Other nonrefundable move-in fees',0,'money'],['deposit','Confirmed refundable deposit',0,'money'],['quotedTotal','Office’s quoted move-in total, if given (checked against your items, never added)',0,'money'],['scope','Does that total include application fees?',0,'choice'],['credit','All rent credits over the lease, including any already taken off key pickup rent',1,'money'],['terms','When each credit applies (before keys, or which month) and conditions',1,'text'],
+['pStatus','Resident parking',0,'choice'],['pSpace','Is a space guaranteed for your unit?',0,'choice'],['pOnce','Parking one-time fee, all spaces you need',0,'money'],['pMonthly','Parking monthly fee, all spaces you need',0,'money'],['pCountedOnce','Is the one-time parking fee already in your move-in charges above?',1,'choice'],['pCountedMonthly','Is the monthly parking fee already in your monthly extras above?',1,'choice'],['pGuest','Guest parking and permit rules (or leave blank if unknown)',1,'text']
+];
+const choices={scope:[['','Not sure'],['yes','Yes'],['no','No']],pStatus:[['','Not sure'],['included','Included (open resident parking)'],['paid','Paid'],['unavailable','Not available']],pSpace:[['','Not sure'],['yes','Yes'],['no','No']],pCountedOnce:[['','Not sure'],['yes','Yes, already counted'],['no','No, add it']],pCountedMonthly:[['','Not sure'],['yes','Yes, already counted'],['no','No, add it']]};
+const parkingKeys=['pStatus','pSpace','pOnce','pMonthly','pCounted','pCountedOnce','pCountedMonthly','pGuest'];
+// what each parking fee adds: 0, a confirmed amount, or null when unconfirmed
+function parkingFor(q,v){
+ const used=parkingKeys.some(k=>String(q[k]??'').trim());
+ const status=q.pStatus||'unknown';
+ // v0.5: one inclusion answer per fee. The old single pCounted answer is still read as a fallback for both.
+ const norm=x=>x==='yes'?'yes':x==='no'?'no':'unsure';
+ const cOnce=norm(String(q.pCountedOnce??'').trim()?q.pCountedOnce:q.pCounted), cMonthly=norm(String(q.pCountedMonthly??'').trim()?q.pCountedMonthly:q.pCounted);
+ const add=(fee,c)=>!used||status==='unavailable'||fee===0?0:fee===null?null:c==='yes'?0:c==='no'?fee:null;
+ return {used,status,counted:cMonthly,countedOnce:cOnce,countedMonthly:cMonthly,space:q.pSpace||'unknown',guest:String(q.pGuest??'').trim(),once:add(v.pOnce,cOnce),monthly:add(v.pMonthly,cMonthly)};
+}
+const parse=(raw,whole=false)=>{
+ let s=String(raw??'').trim(); if(!s)return null;
+ if(!whole){s=s.replace(/^\$\s*/,''); if(/,/.test(s)){if(!/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s))return null; s=s.replace(/,/g,'');}}
+ if(!(whole?/^\d{1,3}$/:/^\d{1,7}(\.\d{1,2})?$/).test(s)) return null;
+ const n=Number(s);return whole?(n>0?n:null):Math.round(n*100);
+};
+const sumKnown=a=>a.reduce((n,x)=>n+(x??0),0);
+const anyMissing=a=>a.some(x=>x===null);
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calculate(q){
+ const v={};for(const [k,, ,t] of fields)if(t==='money'||t==='int')v[k]=parse(q[k],t==='int');
+ // a typed value that is not a number is an input error, never "unknown" and never a fallback
+ const invalid=fields.filter(([k,,,t])=>(t==='money'||t==='int')&&String(q[k]??'').trim()&&v[k]===null).map(([,l])=>l);
+ const appPeople=v.per===0?0:(v.per===null||v.people===null?null:v.people*v.per);
+ const park=parkingFor(q,v);
+ const app=[appPeople,v.appUnit], items=[v.upfront,v.moveFees,v.deposit], move=[...app,...items,park.once], monthly=[v.rent,v.required,v.extras,v.utilities,park.monthly];
+ const full=[...monthly,...app,v.moveFees,park.once,v.credit,v.term];
+ const creditOK=v.credit===0||(v.credit!==null&&String(q.terms??'').trim().length>0&&v.rent!==null&&v.term!==null&&v.credit<=v.rent*v.term);
+ const total=sumKnown(monthly);
+ const appSum=anyMissing(app)?null:sumKnown(app);
+ const itemized=anyMissing(items)?null:sumKnown(items), itemsKnown=sumKnown(items);
+ const Q=v.quotedTotal, scope=q.scope==='yes'?'yes':q.scope==='no'?'no':'unsure';
+ // the basis only matters when application charges are not a known $0
+ const basis=Q===null?null:(appSum===0?'same':scope);
+ const flags=[]; let hard=false, hardText='', parkInQ=false;
+ if(invalid.length){hard=true;hardText='Fix the entries marked below first';flags.push('Some amounts are not numbers ('+invalid.join(', ')+'). No total is shown until each one is a number or left blank.');}
+ else if(Q!==null){
+  if(v.upfront!==null&&v.upfront===Q&&((v.deposit??0)>0||(v.moveFees??0)>0)){
+   hard=true;hardText='Looks counted twice';flags.push('Rent due by key pickup equals the office’s all-in total. It looks like the total was typed as rent, which counts the deposit and fees twice.');
+  } else {
+   // the office total must at least cover the charges we already know on the same basis
+   const appKnown=sumKnown(app), mustCover=(basis==='yes'||basis==='same')?itemsKnown+appKnown:itemsKnown;
+   if(Q<mustCover){hard=true;hardText='Office total is below known charges';flags.push('The office total ('+money(Q)+') is less than charges you already know ('+money(mustCover)+(basis==='yes'&&appKnown>0?(appSum===null?', with at least ':', with ')+money(appKnown)+' in application fees':'')+'). No total is shown until the office itemizes it.');}
+   else if(itemized!==null){
+    const withApp=appSum===null?null:appSum+itemized;
+    const fits=basis==='no'?itemized===Q:(basis==='unsure'?(itemized===Q||withApp===Q):withApp===Q);
+    const pO=park.once>0?park.once:0, fitsPark=!fits&&pO>0&&(basis==='no'?itemized+pO===Q:(basis==='unsure'?(itemized+pO===Q||(withApp!==null&&withApp+pO===Q)):withApp!==null&&withApp+pO===Q));
+    if(fitsPark)parkInQ=true;
+    if(!fits&&!fitsPark&&!(basis!=='no'&&withApp===null)){
+     const cmp=basis==='no'?itemized:(withApp??itemized), d=cmp-Q;
+     hard=true;hardText='Office total and items disagree';
+     flags.push('Office total is '+money(Q)+(basis==='yes'?' including application':basis==='no'?' before application':'')+' but your items add to '+money(cmp)+' ('+(d>0?'over':'under')+' by '+money(Math.abs(d))+')'+(v.deposit!==null&&Math.abs(d)===v.deposit?'. That gap equals the deposit: it may be counted twice or left out.':'.'));
+    }
+   }
+  }
+ }
+ const bill=anyMissing([v.rent,v.required,v.extras])?v.rent:sumKnown([v.rent,v.required,v.extras]);
+ if(!flags.length&&v.upfront!==null&&bill!==null&&v.upfront>bill)
+  flags.push('Rent due by key pickup ('+money(v.upfront)+') is more than one month’s bill ('+money(bill)+'). Is it rent only, for example prorated plus first month, or the office’s all-in total?');
+ let keysTotal=null,keysNote='',scopeOpen=false;
+ if(hard){keysTotal=null;}
+ else if(appSum!==null&&itemized!==null){keysTotal=appSum+itemized;}
+ else if(Q!==null){
+  if(basis==='yes'||basis==='same'){keysTotal=Q;keysNote=basis==='yes'?'office total, which the office says includes application; an item is blank, so ask for the itemized list':'office total (no application charge); an item is blank, so ask for the itemized list';}
+  else if(basis==='no'&&appSum!==null){keysTotal=appSum+Q;keysNote='office total plus '+money(appSum)+' application, which the office says is not included; ask for the itemized list';}
+  else {scopeOpen=basis==='unsure';keysNote=basis==='unsure'?'not shown: it is not clear whether the office total includes application fees':'';}
+ }
+ let keysFloor=false,parkOverlap=0;
+ // when the office total itself itemizes the one-time parking fee, it is already inside keysTotal (unless keys were built from our own items)
+ const fromItems=!hard&&appSum!==null&&itemized!==null;
+ if(keysTotal!==null){if(park.once===null)keysFloor=true;else if(!fromItems&&park.once>0)parkOverlap=park.once;else if(fromItems||!parkInQ)keysTotal+=park.once;}
+ const appKnownSum=sumKnown(app);
+ return {park,keysFloor,parkOverlap,appKnownSum,v,app,move,monthly,total,creditOK,flags,hard,hardText,invalid,itemized,appSum,scopeOpen,conflict:flags.join(' '),keysTotal,keysNote,
+  average:!anyMissing(full)&&creditOK&&!invalid.length?Math.round((total*v.term+sumKnown(app)+v.moveFees+park.once-v.credit)/v.term):null};
+}
+// two quotes are only directly comparable on the same move-in date and lease term
+function compare(a,b){
+ const w=[],ta=parse(a.term,true),tb=parse(b.term,true),na=a.name||'Quote A',nb=b.name||'Quote B';
+ if(a.move&&b.move&&a.move!==b.move)w.push('Move-in dates differ ('+na+': '+a.move+', '+nb+': '+b.move+'). Cash through keys may cover different dates.');
+ if(ta!==null&&tb!==null&&ta!==tb)w.push('Lease terms differ ('+ta+' vs '+tb+' months). Compare the monthly averages, not lease totals.');
+ for(const [q,n] of [[a,na],[b,nb]]){const v={pOnce:parse(q.pOnce),pMonthly:parse(q.pMonthly)},p=parkingFor(q,v);
+  if(p.used&&(p.once===null||p.monthly===null))w.push('Parking cost on '+n+' is not confirmed, so its totals are a floor. Do not read it as cheaper yet.');
+  if(p.status==='unavailable')w.push(n+' says parking is not available. Plan where you would park before comparing.');
+  const o=calculate(q).parkOverlap; if(o)w.push('On '+n+', it is not clear whether the office total already includes the '+money(o)+' one-time parking fee. Do not pick a winner on cash through key pickup yet.');}
+ return w;
+}
+// header line plus the three biggest gaps, most consequential first
+function questionsFor(q,cross){
+ const c=calculate(q),{v}=c,out=[];
+ const head=(q.name||'Quote')+' · Unit: '+(String(q.unit??'').trim()||'not given')+' · Lease: '+(v.term===null?'term not given':v.term+' months')+' · Move-in: '+(q.move||'not given')+' · Quote valid through: '+(q.expires||'not given');
+ if(c.scopeOpen)out.push('Does your '+money(v.quotedTotal)+' move-in total include application fees'+(c.appSum!==null?' (the '+money(c.appSum)+' we know of)':c.appKnownSum>0?' (at least '+money(c.appKnownSum)+' so far)':'')+'? Please send it itemized.');
+ if(c.parkOverlap)out.push('Does the quoted '+money(v.quotedTotal)+' through key pickup already include the '+money(c.parkOverlap)+' one-time parking fee?');
+ if(c.flags.length&&!c.invalid.length)out.push('Can you send an itemized move-in list (rent through key pickup, deposit, each fee) that adds up to your total, so nothing is counted twice?');
+ if(anyMissing(c.app)||anyMissing([v.upfront,v.moveFees]))out.push('Can you itemize every charge due to apply and before key pickup, per adult versus per household, and say which are refundable?');
+ const p=c.park;
+ if(p.used&&p.status!=='unavailable'){const ask=[];
+  if(p.space!=='yes')ask.push('is a space guaranteed for my unit');
+  if(p.status==='unknown'||p.once===null||p.monthly===null)ask.push('what do I pay for parking at move-in and each month, and is that already in this quote');
+  if(!p.guest)ask.push('where and how do guests register or renew before parking');
+  if(ask.length)out.push('Parking: '+ask.join('; ')+'? Please confirm in writing.');}
+ else if(p.used&&p.status==='unavailable')out.push('Parking is listed as not available. Is there any resident or nearby parking, and what does it cost?');
+ if(v.credit!==null&&v.credit>0)out.push('For the '+money(v.credit)+' credit: is it taken off before key pickup or in a later month, and what conditions apply? Please confirm in writing.');
+ else if(v.credit===null&&String(q.terms??'').trim())out.push('What is the exact credit amount, when is it applied, and what conditions apply?');
+ if(v.deposit===null)out.push('What is the refundable deposit, and what could reduce the refund?');
+ if(cross&&cross.some(x=>!x.includes('office total already includes')))out.push('Can you quote the same move-in date and lease term we are comparing ('+(q.move||'date')+', '+(v.term??'?')+' months)?');
+ if(!q.move||v.term===null||!q.expires)out.push('Can you confirm the unit, move-in date, lease term and how long this quote is valid?');
+ if(anyMissing(c.monthly))out.push('Can you confirm regular rent, required fees, pet or parking costs and any utilities billed separately?');
+ if(q.expires&&q.date&&q.expires<q.date)out.push('The expiry is earlier than the quote date. Which dates are correct?');
+ if(!out.length)out.push('What should we review before paying to apply, and is any application charge refundable?');
+ return [head,...out.slice(0,3)];
+}
+</script>
+<script>
+const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
+const $=s=>document.querySelector(s);
+function node(tag,txt,cls){const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n}
+const panels=['A','B'].map(letter=>{
+ const a=node('article'), inputs={};a.append(node('h2','Quote '+letter));
+ const grid=node('div',null,'fields');
+ for(const [k,l,wide,t] of fields){
+   const label=node('label',l,wide?'wide':null);const i=node('input');i.autocomplete='off';
+   if(k==='pStatus'){const h=node('h3','Parking (optional)','section');grid.append(h);const n=node('p','Leave blank if you do not need parking. Fees are household totals for the spaces you need. A permit does not promise a space.','fine wide');grid.append(n);}
+   if(t==='choice'){const sel=node('select');choices[k].forEach(([val,txt])=>{const o=node('option',txt);o.value=val;sel.append(o)});sel.addEventListener('change',render);label.append(sel);grid.append(label);inputs[k]=sel;continue;}
+   if(['money','int'].includes(t)){i.type='text';i.inputMode=t==='int'?'numeric':'decimal';i.placeholder='Unknown';}
+   else{i.type=t;i.maxLength=k==='terms'||k==='pGuest'?160:45;}
+   i.addEventListener('input',render);label.append(i);grid.append(label);inputs[k]=i;
+ }
+ a.append(grid);$('#inputs').append(a);return {letter,inputs};
+});
+function metric(p,title,items){
+ const d=node('div',null,'card');const missing=anyMissing(items), known=items.some(x=>x!==null);
+ d.append(node('div',title),node('strong',missing?(known?fmt(sumKnown(items))+' known + unconfirmed':'Not confirmed'):fmt(sumKnown(items)), 'metric'));p.append(d);
+}
+function render(){
+ $('#results').replaceChildren();$('#compare').replaceChildren();let sections=[];
+ const qs=panels.map(({inputs})=>Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value])));
+ const cross=compare(qs[0],qs[1]);
+ if(cross.length){const box=node('div',null,'alerts');box.append(node('strong','Not directly comparable yet'));const ul=node('ul');cross.forEach(t=>ul.append(node('li',t)));box.append(ul);$('#compare').append(box);}
+ for(const [i,{letter,inputs}] of panels.entries()){
+  const q=qs[i];
+  const c=calculate(q), {v}=c, panel=node('article');
+  panel.append(node('h3',q.name.trim()||'Quote '+letter));
+  panel.append(node('p','Lease: '+(v.term===null?'unknown':v.term+' months')+' · Move-in: '+(q.move||'unknown'),'fine'));
+  if(q.date||q.expires)panel.append(node('p','Quoted: '+(q.date||'unknown')+' · Valid through: '+(q.expires||'unknown'),'fine'));
+  metric(panel,'Due when applying',c.app);
+  if(c.keysTotal!==null){const d=node('div',null,'card');d.append(node('div','Total cash through key pickup (includes application)'),node('strong',c.parkOverlap?fmt(c.keysTotal)+' per office quote, plus '+fmt(c.parkOverlap)+' if parking is not included':c.keysFloor?fmt(c.keysTotal)+' known + parking unconfirmed':fmt(c.keysTotal),'metric'));if(c.keysNote)d.append(node('p',c.keysNote,'fine'));panel.append(d);}
+  else if(c.hard){const d=node('div',null,'card');d.append(node('div','Total cash through key pickup (includes application)'),node('strong',c.hardText||'Not confirmed','metric'));d.append(node('p','No total shown. See the check below.','fine'));panel.append(d);}
+  else {metric(panel,'Total cash through key pickup (includes application)',c.move);if(c.keysNote)panel.append(node('p','Office total '+c.keysNote+'.','fine'));}
+  panel.append(node('p','Uses the rent you entered as due by key pickup, after any credit already taken off by then. Credits that post later lower the average only. Each credit is counted once.','fine'));
+  if(c.flags.length){const box=node('div',null,'alerts');box.append(node('strong','Check before you compare'));const ul=node('ul');c.flags.forEach(t=>ul.append(node('li',t)));box.append(ul);panel.append(box);}
+  metric(panel,'Of that: refundable deposit',[v.deposit]);
+  metric(panel,'Usual monthly cost after promo (including any utility estimate)',c.monthly);
+  if(c.park.used){const p=c.park,d=node('div',null,'card'),fee=(raw,add,label,cnt)=>raw===null?label+': not confirmed':add===0&&raw>0&&cnt==='yes'?label+': '+fmt(raw)+' already in your entries, not added again':label+': '+fmt(raw)+(add===null?' (not added until you confirm it is not already counted)':raw===0?' confirmed':label==='Monthly'?' added each month':' added once to cash through keys');
+   const st={included:'Included (open resident parking)',paid:'Paid',unavailable:'Not available',unknown:'Not confirmed'}[p.status];
+   d.append(node('div','Parking'),node('strong',st,'metric'));
+   if(p.status==='unavailable')d.append(node('p','No parking at this quote. Parking fees are not counted.','fine'));
+   else{d.append(node('p','Space guaranteed: '+({yes:'yes',no:'no',unknown:'not confirmed'})[p.space]+(p.space!=='yes'&&p.status==='included'?' (access is not the same as a space)':''),'fine'));
+    d.append(node('p',fee(c.v.pOnce,p.once,'One-time',p.countedOnce)+' · '+fee(c.v.pMonthly,p.monthly,'Monthly',p.countedMonthly),'fine'));}
+   d.append(node('p','Guest rules: '+(p.guest.replace(/[.\s]+$/,'')||'unknown')+'. Guest charges are never counted in totals.','fine'));panel.append(d);}
+  const avg=node('div',null,'card');avg.append(node('div','Average per month over lease, excluding refundable deposit'),node('strong',c.average===null?'Not enough confirmed information':fmt(c.average),'metric'));panel.append(avg);
+  const qlist=questionsFor(q,cross);
+  if(c.invalid.length)panel.append(node('p','Check the format: '+c.invalid.join(', ')+'. Enter a number like 1380 or $1,380.00, or leave it blank if unknown.','alerts'));
+  panel.append(node('p','Application and move-in fees are treated as nonrefundable unless removed. Rent due at key pickup is already part of lease rent and is not counted again in the average.','fine'));
+  $('#results').append(panel);
+  sections.push(qlist[0]+'\n'+qlist.slice(1).map(s=>'• '+s).join('\n'));
+ }
+ $('#questions').value=sections.join('\n\n');$('#copyStatus').textContent='';
+}
+const samples=[
+{name:'Sample A · Lower headline',unit:'Sample 1 bed',date:'2026-12-07',expires:'2026-12-12',move:'2027-01-03',term:12,rent:1390,required:65,extras:45,utilities:100,people:2,per:50,appUnit:0,upfront:1500,moveFees:175,deposit:450,credit:700,terms:'$700 off month 2 after approval; fictional example.',pStatus:'included',pSpace:'yes',pOnce:0,pMonthly:0,pCountedOnce:'no',pCountedMonthly:'no',pGuest:'Fictional: guests register online, 48 hours max.'},
+{name:'Sample B · Lower cash to move',unit:'Sample 1 bed',date:'2026-12-07',expires:'2026-12-13',move:'2027-01-03',term:12,rent:1470,required:30,extras:30,utilities:'',people:2,per:35,appUnit:0,upfront:1530,moveFees:100,deposit:200,credit:0,terms:'',pStatus:'paid',pSpace:'no',pOnce:25,pMonthly:60,pCountedOnce:'no',pCountedMonthly:'no',pGuest:''}
+];
+function populate(rows){panels.forEach(({inputs},i)=>Object.entries(inputs).forEach(([k,v])=>{v.value=String(rows[i]?.[k]??'')}));render()}
+$('#sample').onclick=()=>populate(samples);$('#reset').onclick=()=>populate([]);
+$('#copy').onclick=async()=>{const q=$('#questions');try{await navigator.clipboard.writeText(q.value);$('#copyStatus').textContent='Copied. Nothing was sent.'}catch{q.focus();q.select();$('#copyStatus').textContent='Selected. Press Ctrl+C (or copy on your device).'}};
+populate(samples);
+</script></body></html>
