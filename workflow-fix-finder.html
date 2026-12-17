@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Workflow Fix Finder | Fred Wilson</title>
+<meta name="description" content="A free worksheet for finding one repeated handoff, picking one change, estimating what the extra step costs, and deciding how to tell if the fix worked.">
+<style>
+:root{--ink:#14213d;--navy:#1d3557;--green:#2a6f4e;--soft:#eaf3ee;--line:#c9d3cf;--warn:#a6461a;--warnbg:#fdf1e7;--muted:#4a5a66}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f6f7f4}
+main{max-width:980px;margin:auto;padding:18px 16px 56px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.brand{font-weight:800;color:var(--navy)}
+.tag{font-size:.75em;text-transform:uppercase;letter-spacing:.12em;color:var(--green);font-weight:750}
+h1{font:800 clamp(28px,5.2vw,48px)/1.1 Georgia,"Times New Roman",serif;margin:10px 0 12px}
+h2{font-size:1.3em;margin:0 0 8px;color:var(--navy)}h3{font-size:1em;margin:0 0 6px;color:var(--navy)}
+p{margin:0 0 10px}
+a{color:var(--green)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.hero{background:var(--navy);color:#fff;border-radius:20px;padding:30px 26px}
+.hero .tag{color:#a8dcc0}.hero p{max-width:640px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:700;border-radius:999px;min-height:44px;padding:8px 18px;border:2px solid var(--green);background:var(--green);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--green)}
+.hero button.ghost{background:transparent;color:#fff;border-color:#a8dcc0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,h2:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.examples .card{display:flex;flex-direction:column;gap:6px}
+.examples button{margin-top:auto;align-self:flex-start}
+.label{display:inline-block;font-size:.72em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--green)}
+.label.practice{background:#eceff7;color:var(--navy)}.label.test{background:var(--warnbg);color:var(--warn)}
+.rail{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:0;list-style:none}
+.rail button{background:#fff;color:var(--navy);border:1px solid var(--line);min-height:40px;padding:6px 12px;font-weight:650}
+.rail button[aria-current="step"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lead{color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.fields label,.fields fieldset{display:flex;flex-direction:column;gap:5px;font-weight:650;font-size:.93em}
+.wide{grid-column:1/-1}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0}
+legend{font-weight:700;padding:0 4px}
+.choice{display:flex;align-items:center;gap:8px;font-weight:500;min-height:36px}
+.choice input{width:20px;min-height:20px;height:20px}
+.hint{font-weight:400;color:var(--muted);font-size:.9em}
+input,select,textarea{font:inherit;color:inherit;border:1px solid #8a9a95;border-radius:10px;padding:9px 10px;background:#fff;width:100%;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.warn{background:var(--warnbg);border-left:4px solid var(--warn);border-radius:8px;padding:9px 13px;margin:10px 0}
+.err{color:var(--warn);font-weight:650;font-size:.92em}
+.banner{background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.93em}
+[hidden]{display:none!important}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 28px;max-width:8.5in;margin:0 auto;font-size:.95em}
+.sheet h2{font:800 1.55em/1.15 Georgia,serif;margin:4px 0 0;color:var(--navy)}
+.meta{color:var(--muted);font-size:.88em;margin:2px 0 10px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:6px 0 10px}
+.flow .box{border:2px solid #9aa7b3;border-radius:10px;padding:9px 12px}
+.flow .box.next{border-color:var(--green)}
+.flow .arrow{align-self:center;font-size:1.5em;color:var(--green);font-weight:800}
+.box h3,.sec h3{font-size:.76em;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin:0 0 3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.sec{border-top:1px solid var(--line);padding-top:7px;margin-top:7px}
+.sec p{margin:0 0 4px}
+.none{color:var(--muted);font-style:italic}
+.keep{font-weight:700}
+.result{font-weight:800;color:var(--navy)}
+dl.action{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:4px 0 0}
+dl.action dt{font-weight:700}dl.action dd{margin:0}
+.foot{margin-top:10px;font-size:.76em;color:var(--muted)}
+.notesLabel,.contNote{display:none}
+.sheet.measure{width:7.6in!important;max-width:none;padding:0;border:none;font-size:9.6pt;line-height:1.35}
+.sheet.measure .two{grid-template-columns:1fr 1fr}.sheet.measure .flow{grid-template-columns:1fr auto 1fr}.sheet.measure .flow .arrow{transform:none}.sheet.measure dl.action{grid-template-columns:max-content 1fr}
+@media(max-width:720px){.examples,.fields,.two{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg);justify-self:center}.sheet{padding:18px 16px}dl.action{grid-template-columns:1fr}}
+@media print{
+ @page{size:letter;margin:.45in}
+ body{background:#fff;font-size:9.6pt;line-height:1.35}
+ main{max-width:none;padding:0}
+ .noprint,header.top{display:none!important}
+ .sheet{border:none;padding:0;max-width:none;font-size:1em}
+ .sec,.flow .box,dl.action{break-inside:avoid}
+ .overflow .notes{break-before:page}
+ .overflow .notesLabel,.overflow .contNote{display:block}
+ .notesLabel{font:800 1.2em/1.2 Georgia,serif;color:var(--navy);margin:0 0 4px}
+ .contNote{font-size:.8em;color:var(--muted);margin-top:8px}
+}
+</style></head>
+<body><main>
+<header class="top noprint"><div><div class="brand">Workflow Fix Finder</div><div class="tag">Free tool · Fred Wilson · <a href="index.html">Back to the portfolio</a></div></div><button class="ghost" id="resetTop" type="button">Reset</button></header>
+
+<section id="v-start" aria-labelledby="startTitle">
+ <div class="hero">
+  <div class="tag">Show me one job your team does twice.</div>
+  <h1 id="startTitle">Find the repeat work, pick one change, and decide how to tell if it worked.</h1>
+  <p>Six short prompts and about ten minutes lead to a one page Fix Brief you can print or copy. Nothing is saved or sent.</p>
+  <div class="row"><button id="startBlank" type="button">Check a workflow</button><button class="ghost" type="button" data-ex="manufacturing">See Fred's example</button></div>
+ </div>
+ <div class="examples" id="exList"></div>
+</section>
+
+<section id="v-work" hidden>
+ <div id="exBanner" class="banner" hidden></div>
+ <ol class="rail" id="rail" aria-label="Steps"></ol>
+ <div class="card" id="stepCard"></div>
+ <div class="nav"><button class="ghost" id="back" type="button">Back</button><button id="next" type="button">Next</button></div>
+</section>
+
+<section id="v-brief" hidden>
+ <div class="noprint">
+  <div class="row" style="margin-bottom:10px"><button class="ghost" id="edit" type="button">Edit answers</button><button id="print" type="button">Print or save PDF</button><button class="ghost" id="copy" type="button">Copy as plain text</button><span id="copyStatus" role="status" class="hint"></span></div>
+  <div class="fields" style="margin:0 0 12px"><label>For (optional role or title)<input id="forRole" autocomplete="off"></label><label>Date<input id="briefDate" type="date"></label></div>
+  <textarea id="copyBox" hidden readonly rows="12" aria-label="Fix Brief as plain text"></textarea>
+ </div>
+ <article class="sheet" id="sheet" aria-label="Fix Brief"></article>
+</section>
+<p class="hint noprint" style="margin-top:22px">Runs in this browser only: no account, no tracking, no network. What you type stays on this page until you reset or reload. Cost numbers are estimates, not promised savings.</p>
+</main>
+
+<script id="math">
+// Workflow Fix Finder v1.2 (Dec 17, 2026): adds an optional cost step. v1.1 (Dec 8): handoff fields and invalid counts force Draft.
+const SYMPTOMS={
+ wait:{label:'It waits',hint:'Where does it wait, and since when?'},
+ rework:{label:'Someone does it twice or sends it back',hint:'Which step was done twice, and what was missing the first time?'},
+ approval:{label:'An approval holds it up',hint:'Whose sign off has to stay in place?'},
+ other:{label:'Something else',hint:'Tell us what happened.'}
+};
+const EVIDENCE={observed:'Observed',estimated:'Estimated',unknown:'Not yet known'};
+const HANDOFF=[['start','Where it starts'],['nextTeam','Who needs it next'],['ready','What ready means']];
+const REQUIRED=[...HANDOFF,['observation','One real example'],['change','The one change'],['owner','Owner'],['checkDate','Next check'],['guardrail','Retained control'],['measure','What we count'],['stop','Stop condition']];
+const EXAMPLES={
+ manufacturing:{kind:'Fred reported',title:'Waste bins that did not fit the dumper',summary:'Manufacturing, employer left out. A real case Fred reports. No verified time or dollar savings.',data:{
+  start:'Jam and reject material from the line, collected in a wheeled bucket',nextTeam:'Weigh station crew',ready:'Waste weighed and logged, bucket emptied and back at the line',
+  symptom:'rework',detail:'The move from bucket to dumper. The bucket did not fit the dumper, so the crew shoveled the waste into a hopper first. When several jams hit, bins queued at the station.',
+  observation:'Waste was handled twice at the weigh station: shoveled from the bucket into a hopper, then the hopper was emptied into the dumper.',
+  evidence:'observed',evidenceSeen:'Fred saw the extra shoveling step at the station. It was not timed.',cause:'The collection bucket and the dumper were not compatible, so a manual transfer was needed.',
+  known:'Fred sourced compatible rolling buckets. He reports the manual transfer step was removed while the change was in use.',
+  unknown:'Minutes saved per load, change in weight accuracy, cost, and whether the change is still in use are not verified.',
+  guardrail:'The weigh step and the waste log. Rated compatible equipment only; site safety checks, tare weight audits and handling rules stay.',
+  change:'Use rolling buckets rated for the dumper, so the same bucket is lifted and dumped directly.',stays:'Same collection at the line, same weigh station, same logging.',
+  reverse:'Any spill or safety exception, or logged weights that stop matching tare audits.',owner:'Production supervisor (role)',checkDate:'After 10 comparable loads',
+  measure:'Loads moved from line to dumper with no manual transfer',baseN:'',baseD:'',afterN:'',afterD:'',window:'Comparable loads or shifts, before and after',
+  threshold:'No manual transfers, no safety exceptions, weights still match tare audits',stop:'Any spill, safety exception or weight mismatch'}},
+ media:{kind:'Practice case',title:'Revision requests with no current file',summary:'Illustrative, not a past result. A design request arrives without a link to the current file.',data:{
+  start:'A team member asks the designer to update a graphic',nextTeam:'Designer, then the approver',ready:'The request names the current file link, the change and the due date',
+  symptom:'rework',detail:'Finding the right source file. The request did not include a link to the current file.',
+  observation:'A request said "update this graphic" with no file link. The designer had to ask which version, and the work started a day late.',
+  evidence:'estimated',evidenceSeen:'In this practice case the designer asked for the file on most requests that week.',cause:'The intake form does not ask for the current file link.',
+  known:'Practice case: requests arrive through one form and one queue.',unknown:'How many requests a week arrive without the link.',
+  guardrail:'The approver and the routing stay the same.',change:'Change one intake label to "Link to the current file (required)".',stays:'Same form, same queue, same approver.',
+  reverse:'Intake slows down, or an approval gets skipped.',owner:'Creative operations lead (role)',checkDate:'After the next 10 requests',
+  measure:'Requests scoped right the first time',baseN:'5',baseD:'10',afterN:'8',afterD:'10',window:'Last 10 requests vs the next 10 (practice numbers)',
+  threshold:'At least +20 percentage points',stop:'Any misroute or approval bypass'}},
+ retail:{kind:'Practice case',title:'Freight sorted twice',summary:'Illustrative, not a past result. Product gets sorted again at the floor handoff.',data:{
+  start:'Freight unloaded and sorted in the back room',nextTeam:'Floor team stocking the aisles',ready:'Product staged by aisle, ready to stock with no second sort',
+  symptom:'rework',detail:'The second sort on the floor. Carts held product for several aisles.',
+  observation:'Product sorted in the back room was sorted again at the floor handoff because carts mixed several aisles.',
+  evidence:'estimated',evidenceSeen:'In this practice case the floor team sorted most carts again on two trucks.',cause:'Carts are loaded in arrival order, not by destination aisle.',
+  known:'Practice case: one truck a day, same crew.',unknown:'Minutes spent on the second sort.',
+  guardrail:'Cart weight and aisle blocking safety rules, and the receiving audit, stay the same.',change:'Stage destination carts by aisle at receiving for one week.',
+  stays:'Same crew, same receiving audit, same stocking order.',reverse:'Receiving falls behind the truck, or a cart breaks a weight rule.',owner:'Receiving lead (role)',checkDate:'After 5 trucks',
+  measure:'Carts stocked with no second sort',baseN:'',baseD:'',afterN:'',afterD:'',window:'The next 5 trucks',threshold:'Most carts stocked with no second sort',stop:'Any safety exception or audit miss'}},
+ warehouse:{kind:'Practice case',title:'Box handed down the line',summary:'Illustrative, not a past result. Each box passes through one extra pair of hands before it reaches the pallet.',data:{
+  start:'Boxes packed at the end of the conveyor',nextTeam:'Pallet loader',ready:'Box on the pallet, label facing out',
+  symptom:'rework',detail:'The middle handoff. A box is handed to a second person, who hands it to the loader, five steps away.',
+  observation:'One box was handed from the packer to a runner and then to the loader, when the runner could have walked it the five steps.',
+  evidence:'estimated',evidenceSeen:'In this practice case the middle handoff happened on most boxes during a shift.',cause:'The runner role was added when the line was slower and was never reviewed.',
+  known:'Practice case: one line, one shift, one runner position.',unknown:'Actual seconds per handoff and how often the runner is needed for other tasks.',
+  guardrail:'Lifting limits, label checks and the pallet count stay the same.',change:'Let the packer carry the box the five steps for one week, and move the runner to the next open task.',stays:'Same line speed, same label check, same pallet count.',
+  reverse:'Any injury risk, a missed label check, or the line backing up.',owner:'Line supervisor (role)',checkDate:'After one week',
+  measure:'Boxes reaching the pallet with no middle handoff',baseN:'',baseD:'',afterN:'',afterD:'',window:'One week before and one week after',
+  threshold:'Most boxes with no middle handoff and no safety exceptions',stop:'Any injury risk, missed label or backed up line',
+  costMin:'2',costTimes:'200',costPeople:'1',costRate:'22'}},
+ long:{kind:'Test data',hidden:true,title:'Long text print test',summary:'',data:{}}
+};
+(function(){const L='This is deliberately long test text to check wrapping and one page printing. ';const d=EXAMPLES.long.data;
+ for(const k of ['start','nextTeam','ready','detail','observation','evidenceSeen','cause','known','unknown','guardrail','change','stays','reverse','measure','window','threshold','stop'])d[k]=L.repeat(4).trim();
+ Object.assign(d,{symptom:'approval',evidence:'unknown',owner:'Owner role with a long title for testing',checkDate:'After 10 cases',baseN:'0',baseD:'10',afterN:'3',afterD:'12'});})();
+
+function parseCount(raw){const s=String(raw??'').trim();if(!s)return{v:null};if(!/^\d+$/.test(s))return{v:null,err:'must be a whole number, 0 or more'};return{v:Number(s)};}
+const round1=x=>Math.round(x*10)/10;
+const pctText=x=>String(round1(x))+'%';
+function measureResult(bN,bD,aN,aD){
+ const errors=[];
+ const side=(rn,rd,lab)=>{const n=parseCount(rn),d=parseCount(rd);
+  if(n.err)errors.push(lab+' cases that met it '+n.err);if(d.err)errors.push(lab+' cases checked '+d.err);if(n.err||d.err)return{status:'bad'};
+  if(n.v===null&&d.v===null)return{status:'blank'};
+  if(n.v===null||d.v===null){errors.push(lab+': enter both numbers or leave both blank');return{status:'bad'};}
+  if(d.v===0){errors.push(lab+': cases checked must be more than 0 (0 of 0 is unknown, not 0%)');return{status:'bad'};}
+  if(n.v>d.v){errors.push(lab+': cases that met it cannot be more than cases checked');return{status:'bad'};}
+  return{status:'ok',n:n.v,d:d.v,pct:n.v*100/d.v};};
+ const before=side(bN,bD,'Before'),after=side(aN,aD,'After');
+ if(errors.length)return{status:'invalid',errors,before,after};
+ if(before.status==='ok'&&after.status==='ok'){const points=round1((after.n*before.d-before.n*after.d)*100/(after.d*before.d));return{status:'measured',errors,before,after,points};}
+ if(before.status==='ok'||after.status==='ok')return{status:'partial',errors,before,after};
+ return{status:'none',errors,before,after};
+}
+function pointsText(p){return p>0?'+'+p+' percentage points':p<0?'down '+Math.abs(p)+' percentage points':'no change';}
+function measureLine(s){
+ const r=measureResult(s.baseN,s.baseD,s.afterN,s.afterD),what=(s.measure||'').trim();
+ const side=x=>x.status==='ok'?x.n+' of '+x.d+' ('+pctText(x.pct)+')':'not measured';
+ let res;
+ if(r.status==='measured')res='before '+side(r.before)+', after '+side(r.after)+': '+pointsText(r.points);
+ else if(r.status==='partial')res='before '+side(r.before)+', after '+side(r.after);
+ else if(r.status==='invalid')res='counts need fixing ('+r.errors.join('; ')+')';
+ else res='Not measured';
+ return{r,text:(what?what+': ':'')+res};
+}
+function parseNum(raw){const s=String(raw??'').replace(/[$,\s]/g,'');if(!s)return{v:null};if(!/^\d+(\.\d+)?$/.test(s))return{v:null,err:true};return{v:Number(s)};}
+const COST_FIELDS=[['costMin','minutes lost each time'],['costTimes','times a week'],['costPeople','people involved'],['costRate','cost per hour']];
+// Cost of the handoff: hours = minutes x times x people / 60 per week; month = week x 52 / 12. An estimate, never a result.
+function costResult(s){
+ const p=COST_FIELDS.map(([k,l])=>({l,r:parseNum(s[k])}));
+ const bad=p.filter(x=>x.r.err).map(x=>x.l+' must be a number, 0 or more');
+ if(bad.length)return{status:'invalid',errors:bad};
+ const have=p.filter(x=>x.r.v!==null).length;
+ if(have===0)return{status:'none',errors:[]};
+ if(have<4)return{status:'partial',errors:[]};
+ const [m,t,pe,rate]=p.map(x=>x.r.v);
+ const weekHours=m*t*pe/60,monthHours=weekHours*52/12,monthDollars=monthHours*rate;
+ return{status:'ok',errors:[],m,t,pe,rate,weekHours,monthHours,monthDollars};
+}
+const money=x=>'$'+Math.round(x).toLocaleString('en-US');
+function costLine(s){
+ const r=costResult(s);
+ if(r.status==='ok'){const basis=r.m+' minutes, '+r.t+' times a week, '+r.pe+(r.pe===1?' person':' people')+', '+money(r.rate)+' an hour';
+  return 'about '+round1(r.monthHours)+' hours a month, worth about '+money(r.monthDollars)+', could go to other work (estimate: '+basis+')';}
+ if(r.status==='partial')return 'Not estimated yet (needs all four numbers)';
+ if(r.status==='invalid')return 'numbers need fixing ('+r.errors.join('; ')+')';
+ return 'Not estimated';
+}
+function missingFor(s){return REQUIRED.filter(([k])=>!String(s[k]??'').trim()).map(([,l])=>l);}
+// Draft whenever a required field is blank or entered numbers are invalid. Blank counts alone are fine: "Not measured".
+function statusFor(s){
+ const m=missingFor(s),blank=k=>!String(s[k]??'').trim();
+ const badCounts=measureResult(s.baseN,s.baseD,s.afterN,s.afterD).status==='invalid';
+ const badCost=costResult(s).status==='invalid';
+ if(badCost)m.push('Valid cost numbers (fix or clear them)');
+ if(badCounts)m.push('Valid counts (fix or clear the numbers)');
+ if(!m.length)return{draft:false,headline:'Fix Brief',missing:m};
+ const parts=[];if(HANDOFF.some(([k])=>blank(k)))parts.push('handoff');if(blank('owner'))parts.push('owner');if(blank('guardrail'))parts.push('guardrail');if(badCounts)parts.push('valid counts');if(badCost)parts.push('valid cost numbers');
+ const list=parts.length<2?parts.join(''):parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1];
+ return{draft:true,headline:'Draft'+(list?': needs '+list:''),missing:m};}
+const val=(s,k,fb)=>{const v=String(s[k]??'').trim();return v||fb;};
+function actionBlock(s){
+ const ev=EVIDENCE[s.evidence];
+ return[
+  ['Observed',val(s,'observation','Not given')+(ev&&val(s,'observation','')?' ('+ev+')':'')],
+  ['Possible cause',val(s,'cause','Not yet verified')],
+  ['Change to try',val(s,'change','Not given')],
+  ['Owner',val(s,'owner','Needed')],
+  ['Check date',val(s,'checkDate','Needed')],
+  ['Retained control',val(s,'guardrail','Needed')],
+  ['Measure',measureLine(s).text],
+  ['Estimated cost of the handoff',costLine(s)],
+  ['Stop if',val(s,'stop','Needed')]];
+}
+function briefText(s,meta){
+ meta=meta||{};const st=statusFor(s),sym=SYMPTOMS[s.symptom],out=[];
+ out.push((st.draft?st.headline.toUpperCase():'FIX BRIEF')+(meta.kind?' ['+meta.kind+']':''));
+ out.push('Prepared by Fred Wilson'+(meta.date?' · '+meta.date:'')+(meta.forRole?' · For: '+meta.forRole:''));
+ if(st.draft)out.push('Still open: '+st.missing.join(', '));
+ out.push('');
+ out.push('CURRENT HANDOFF: '+val(s,'start','Not given')+' → '+val(s,'nextTeam','Not given')+'. Ready means: '+val(s,'ready','Not given'));
+ if(sym)out.push('What happens: '+sym.label+'. '+val(s,'detail',''));
+ out.push('PROPOSED HANDOFF: '+val(s,'change','Not given')+' Stays the same: '+val(s,'stays','Not given'));
+ out.push('We are not changing: '+val(s,'guardrail','Needed'));
+ out.push('');
+ for(const[k,v]of actionBlock(s))out.push(k+': '+v);
+ out.push('');
+ out.push('What points to the cause: '+val(s,'evidenceSeen','Not given'));
+ out.push('Known: '+val(s,'known','Not given'));
+ out.push('Estimated or not yet known: '+val(s,'unknown','Not given'));
+ out.push('Undo it if: '+val(s,'reverse','Not given'));
+ out.push('Sample window: '+val(s,'window','Not given')+'. Success bar: '+val(s,'threshold','Not given'));
+ out.push('');
+ out.push('A cause stays a hypothesis until the measure says otherwise. Small samples show direction, not proof of savings.');
+ return out.join('\n');
+}
+</script>
+
+<script>
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v);}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:String(c));}return e;}
+const STEPS=[
+ {title:'Handoff',lead:'Where does the work start, who gets it next, and what counts as ready?',fields:[['start','Where it starts','textarea','What comes in, and from where'],['nextTeam','Who needs it next','text','A role or team, not a person\'s name'],['ready','What "ready" means','textarea','The test the next person uses','wide']]},
+ {title:'What happens',lead:'Pick what happens, then give one real example.',fields:[['symptom'],['detail','dyn'],['observation','One real example','textarea','What happened, once, in plain words','wide'],['evidence','How sure are we?','select'],['evidenceSeen','What did you see that points to this cause?','textarea','Optional'],['cause','Possible cause (stays a hypothesis)','textarea','Optional. Blank prints as "Not yet verified"','wide']]},
+ {title:'Facts and control',lead:'What is known, what is not, and what must not change.',fields:[['known','Known','textarea',''],['unknown','Estimated or not yet known','textarea',''],['guardrail','What must not change (retained control)','textarea','The approval, safety, accuracy or service check that stays','wide']]},
+ {title:'One fix',lead:'The smallest change you can undo. Who owns it, and when do we check?',fields:[['change','The one change','textarea','One change only','wide'],['stays','What stays the same','textarea',''],['reverse','Undo it if','textarea',''],['owner','Owner (role)','text',''],['checkDate','Next check (date or trigger)','text','Example: after the next 10 requests']]},
+ {title:'Cost',lead:'Optional. What does the extra handoff cost each week? Rough numbers are fine. Leave all four blank to skip. The result is an estimate, not a saving.',fields:[['costMin','Minutes lost each time','num','Example: 2'],['costTimes','Times it happens each week','num','Example: 200'],['costPeople','People who touch it extra','num','Example: 1'],['costRate','Cost per hour, wages plus overhead','num','Example: 22']]},
+ {title:'Measure',lead:'One measure, before and after. Blank means not measured, never zero.',fields:[['measure','What we count','text','Example: requests scoped right the first time','wide'],['baseN','Before: cases that met it','count',''],['baseD','Before: cases checked','count',''],['afterN','After: cases that met it','count',''],['afterD','After: cases checked','count',''],['window','Sample window','text','Example: last 10 vs next 10'],['threshold','Success bar','text','Example: at least +20 percentage points'],['stop','Stop if','textarea','What would make us stop the test','wide']]}
+];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+let S={},EX=null,step=0;
+function freshState(){S={};EX=null;step=0;$('forRole').value='';$('briefDate').value=today();}
+function show(view){for(const v of['start','work','brief'])$('v-'+v).hidden=v!==view;window.scrollTo(0,0);}
+function exampleLabel(kind){return h('span',{class:'label'+(kind==='Practice case'?' practice':kind==='Test data'?' test':'')},kind);}
+function renderStart(){const list=$('exList');list.replaceChildren();for(const[key,ex]of Object.entries(EXAMPLES)){if(ex.hidden)continue;list.append(h('div',{class:'card'},exampleLabel(ex.kind),h('h3',null,ex.title),h('p',{class:'hint'},ex.summary),h('button',{class:'ghost',type:'button','data-ex':key},'Open this example')));}}
+function loadExample(key){const ex=EXAMPLES[key];if(!ex)return;S=JSON.parse(JSON.stringify(ex.data));EX=key;step=0;}
+function field(k,label,type,hint,wide){
+ if(k==='symptom'){const fs=h('fieldset',{class:'wide'},h('legend',null,'What happens?'));for(const[key,sy]of Object.entries(SYMPTOMS)){const r=h('input',{type:'radio',name:'symptom',value:key,id:'sym-'+key});r.checked=S.symptom===key;r.addEventListener('change',()=>{S.symptom=key;renderStep(false);});fs.append(h('label',{class:'choice',for:'sym-'+key},r,sy.label));}return fs;}
+ if(k==='detail'){const sy=SYMPTOMS[S.symptom];const lab=sy?sy.hint:'Pick what happens above to get one follow up question';const t=h('textarea',{id:'f-detail',disabled:!sy});t.value=S.detail||'';t.addEventListener('input',()=>{S.detail=t.value;});return h('label',{class:'wide',for:'f-detail'},lab,t);}
+ let input;
+ if(type==='textarea')input=h('textarea',{id:'f-'+k});
+ else if(type==='select'){input=h('select',{id:'f-'+k},h('option',{value:''},'Choose'),...Object.entries(EVIDENCE).map(([v,t])=>h('option',{value:v},t)));}
+ else input=h('input',{id:'f-'+k,type:'text',inputmode:type==='count'?'numeric':type==='num'?'decimal':null,autocomplete:'off'});
+ input.value=S[k]||'';
+ input.addEventListener(type==='select'?'change':'input',()=>{S[k]=input.value;if(type==='count')renderMeasureCheck();if(type==='num')renderCostCheck();});
+ return h('label',{class:hint==='wide'||wide==='wide'?'wide':'',for:'f-'+k},label,hint&&hint!=='wide'?h('span',{class:'hint'},hint):null,input);
+}
+function renderMeasureCheck(){const box=$('measureCheck');if(!box)return;const m=measureLine(S);box.replaceChildren(h('strong',null,'Result: '),m.text);box.className=m.r.status==='invalid'?'warn':'banner';}
+function renderCostCheck(){const box=$('costCheck');if(!box)return;const r=costResult(S);box.replaceChildren(h('strong',null,'Result: '),costLine(S));box.className=r.status==='invalid'?'warn':'banner';}
+function renderRail(){const rail=$('rail');rail.replaceChildren();[...STEPS.map(s=>s.title),'Fix Brief'].forEach((t,i)=>{const b=h('button',{type:'button','aria-current':i===step?'step':null},(i+1)+'. '+t);b.addEventListener('click',()=>{if(i===STEPS.length)openBrief();else{step=i;renderStep(true);}});rail.append(h('li',null,b));});}
+function renderStep(focus){
+ const st=STEPS[step],card=$('stepCard');renderRail();
+ const grid=h('div',{class:'fields'},...st.fields.map(([k,l,t,hint,w])=>field(k,l,t,hint,w)));
+ const title=h('h2',{tabindex:'-1',id:'stepTitle'},(step+1)+' of '+STEPS.length+'. '+st.title);
+ card.replaceChildren(title,h('p',{class:'lead'},st.lead),grid);
+ if(st.title==='Cost'){card.append(h('div',{id:'costCheck',class:'banner'}));renderCostCheck();}
+ if(step===STEPS.length-1){card.append(h('div',{id:'measureCheck',class:'banner'}));renderMeasureCheck();}
+ $('back').textContent=step===0?'Back to start':'Back';$('next').textContent=step===STEPS.length-1?'See the Fix Brief':'Next';
+ const ex=EX&&EXAMPLES[EX];$('exBanner').hidden=!ex;if(ex)$('exBanner').replaceChildren(exampleLabel(ex.kind),' ',ex.title+'. Edits stay on this page only.');
+ show('work');if(focus)title.focus();
+}
+function p(text,fb){const v=String(text??'').trim();return v?h('p',null,v):h('p',{class:'none'},fb||'Not given');}
+function renderBrief(){
+ const st=statusFor(S),sym=SYMPTOMS[S.symptom],ex=EX&&EXAMPLES[EX],m=measureLine(S),sheet=$('sheet');
+ const kids=[];
+ if(ex)kids.push(exampleLabel(ex.kind));
+ kids.push(h('h2',null,st.headline));
+ kids.push(h('div',{class:'meta'},'Prepared by Fred Wilson'+($('briefDate').value?' · '+$('briefDate').value:'')+($('forRole').value.trim()?' · For: '+$('forRole').value.trim():'')+(ex?' · '+ex.title:'')));
+ if(st.draft)kids.push(h('div',{class:'warn'},h('strong',null,'Still open: '),st.missing.join(', '),'. Fill these in before using this as a plan.'));
+ kids.push(h('div',{class:'flow'},
+  h('div',{class:'box'},h('h3',null,'Current handoff'),p((S.start||'?')+' → '+(S.nextTeam||'?')),sym?h('p',null,h('strong',null,sym.label+'. '),String(S.detail||'').trim()):h('p',{class:'none'},'What happens: not given')),
+  h('div',{class:'arrow','aria-hidden':'true'},'→'),
+  h('div',{class:'box next'},h('h3',null,'Proposed handoff'),p(S.change,'Change not given yet'),h('p',null,h('strong',null,'Stays: '),String(S.stays||'').trim()||'not given'))));
+ kids.push(h('p',{class:'keep'},'We are not changing: ',String(S.guardrail||'').trim()||'NEEDED'));
+ const dl=h('dl',{class:'action'});for(const[k,v]of actionBlock(S)){dl.append(h('dt',null,k),h('dd',{class:k==='Measure'?'result':null},v));}
+ kids.push(h('div',{class:'sec'},h('h3',null,'One action card'),dl));
+ kids.push(h('p',{class:'contNote'},'Supporting notes continue on page 2.'));
+ kids.push(h('div',{class:'notes'},h('p',{class:'notesLabel'},'Page 2: supporting notes for this Fix Brief'),h('div',{class:'two'},
+  h('div',{class:'sec'},h('h3',null,'Ready means'),p(S.ready)),
+  h('div',{class:'sec'},h('h3',null,'What points to the cause'),p(S.evidenceSeen)),
+  h('div',{class:'sec'},h('h3',null,'Known'),p(S.known)),
+  h('div',{class:'sec'},h('h3',null,'Estimated or not yet known'),p(S.unknown)),
+  h('div',{class:'sec'},h('h3',null,'Undo it if'),p(S.reverse)),
+  h('div',{class:'sec'},h('h3',null,'Sample window and success bar'),p([S.window,S.threshold].filter(x=>String(x||'').trim()).join('. '))))));
+ kids.push(h('div',{class:'foot'},m.r.status==='measured'?'Counts as entered. ':'No counts yet, so this is a test plan, not a result. ','A cause stays a hypothesis until the measure says otherwise. Small samples show direction, not proof of savings.'));
+ sheet.replaceChildren(...kids);
+ markOverflow();
+}
+// one US Letter page is about 10.1in of content at the print margins; past that, label page 2
+function markOverflow(){const s=$('sheet');if($('v-brief').hidden)return;s.classList.remove('overflow');s.classList.add('measure');const tall=s.getBoundingClientRect().height>10.05*96;s.classList.remove('measure');s.classList.toggle('overflow',tall);}
+window.addEventListener('beforeprint',markOverflow);
+function openBrief(){show('brief');renderBrief();$('copyBox').hidden=true;$('copyStatus').textContent='';}
+function plain(){const ex=EX&&EXAMPLES[EX];return briefText(S,{date:$('briefDate').value,forRole:$('forRole').value.trim(),kind:ex?ex.kind:''});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){loadExample(b.getAttribute('data-ex'));renderStep(true);}});
+$('startBlank').onclick=()=>{freshState();renderStep(true);};
+$('resetTop').onclick=()=>{freshState();renderStart();show('start');};
+$('back').onclick=()=>{if(step===0)show('start');else{step--;renderStep(true);}};
+$('next').onclick=()=>{if(step===STEPS.length-1)openBrief();else{step++;renderStep(true);}};
+$('edit').onclick=()=>{step=0;renderStep(true);};
+$('print').onclick=()=>window.print();
+$('forRole').oninput=renderBrief;$('briefDate').oninput=renderBrief;
+$('copy').onclick=async()=>{const t=plain(),box=$('copyBox');box.value=t;try{await navigator.clipboard.writeText(t);$('copyStatus').textContent='Copied. Nothing was sent.';box.hidden=true;}catch{box.hidden=false;box.focus();box.select();$('copyStatus').textContent='Selected below. Press Ctrl+C, or copy on your phone.';}};
+freshState();renderStart();
+(function(){const q=new URLSearchParams(location.hash.slice(1));if(q.get('ex'))loadExample(q.get('ex'));if(q.get('date'))$('briefDate').value=q.get('date');if(q.get('for'))$('forRole').value=q.get('for');
+ const v=q.get('view');if(v==='brief')openBrief();else if(v==='work'){step=Math.min(Math.max(Number(q.get('step')||1)-1,0),STEPS.length-1);renderStep(false);}})();
+</script>
+</body></html>
