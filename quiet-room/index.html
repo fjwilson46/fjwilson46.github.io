@@ -206,6 +206,16 @@
   @keyframes spIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){#splash,#splash img,#splash b,#splash span{animation:none;transition:none}}
   .wq{font-family:Georgia,serif;font-size:29px;font-weight:400;margin:0;color:var(--ink);text-shadow:0 2px 14px rgba(10,14,24,.7)}
+
+  /* build 2 (Dec 20): flows, chime, feel tap */
+  .steplbl{display:none;text-align:center;font-size:18px;color:var(--glow);margin:0}
+  button.tile.wide{grid-column:1/-1;min-height:84px}
+  .fsel{display:flex;flex-direction:column;gap:5px;margin:0 0 10px}
+  .fsel select{font:inherit;font-size:18px;color:var(--ink);background:rgba(255,240,230,.08);border:1px solid rgba(255,225,205,.28);border-radius:13px;padding:12px 10px;min-height:48px;width:100%;color-scheme:dark}
+  #fSum{font-size:18px;color:var(--glow)}
+  #flowMsg{min-height:22px;color:var(--glow);font-size:18px}
+  #done .note{font-size:16px}
+  .feelbox .chips{margin:6px 0 4px}
 </style>
 </head>
 <body>
@@ -222,9 +232,14 @@
   <button class="card" data-mode="moment"><span class="cap"><b>Hard moment</b><span>For when everything feels loud</span></span><em>3 min</em></button>
   <button class="card" data-mode="reset"><span class="cap"><b>Midday reset</b><span>A short breath in your day</span></span><em>3 min</em></button>
   <button class="card" data-mode="tight"><span class="cap"><b>Room to breathe</b><span>Make the space feel bigger</span></span><em>2 min</em></button>
+  <p class="lead">More to come back to</p>
+  <button class="card" data-mode="rainy"><span class="cap"><b>Rain on the roof</b><span>Let the day wash off</span></span><em>5 min</em></button>
+  <button class="card" data-mode="tide"><span class="cap"><b>Slow tide</b><span>Long waves, slow breath</span></span><em>5 min</em></button>
+  <button class="card" data-mode="air"><span class="cap"><b>Open air</b><span>Fresh air for a tired mind</span></span><em>3 min</em></button>
   <div class="tiles">
     <button class="tile" id="routineOpen"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.8 1.8M5 4.5L3 6.5M19 4.5l2 2"/></svg><b>My routine</b><span>Gentle reminders</span></button>
     <button class="tile" id="monthOpen"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="9" cy="14.5" r="1" fill="currentColor"/><circle cx="13" cy="14.5" r="1" fill="currentColor"/></svg><b>My month</b><span>Your quiet moments</span></button>
+    <button class="tile wide" id="flowOpen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h2.6M14.2 12h2.6"/></svg><b>Build your own flow</b><span>Chain sessions, with a soft chime</span></button>
   </div>
   <button class="quiet" id="installOpen">Keep Quiet Room on your phone</button>
   <p class="note">Private: nothing leaves your phone and nothing is collected. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy details</a></p>
@@ -253,6 +268,7 @@
 
 <section id="play" class="screen">
   <div class="stage" id="stage" aria-hidden="true"><div class="orb" id="orb"></div></div>
+  <p class="steplbl" id="stepLbl" role="status" aria-live="polite"></p>
   <div class="time" id="time" aria-live="off">0:00</div>
   <div class="line" id="line"></div>
   <div class="breath" id="breath" role="status" aria-live="polite"></div>
@@ -265,7 +281,31 @@
 <section id="done" class="screen">
   <h1>You made a quiet moment</h1>
   <p class="sub">Stay as long as you like. Take one slow breath before you go back to your day.</p>
+  <div class="mix feelbox" id="feelBox"><h2>How did that feel?</h2>
+    <div class="chips" id="feelBtns"><button type="button" class="chip" data-feel="calmer" aria-pressed="false">Calmer</button><button type="button" class="chip" data-feel="same" aria-pressed="false">About the same</button><button type="button" class="chip" data-feel="notfit" aria-pressed="false">Not for me</button></div>
+    <p class="favmsg" id="feelMsg" role="status" aria-live="polite"></p>
+    <p class="note">Optional. Your answer stays on this phone only. Nothing is sent.</p>
+  </div>
+  <p class="note">Quiet Room is for relaxation. It is not medical care or therapy, and it does not treat anything. If you need help, please reach out to a doctor, or call or text 988 in the United States.</p>
   <button class="go" id="againBtn">Back home</button>
+</section>
+
+<section id="flow" class="screen">
+  <h1>Build your own flow</h1>
+  <p>Chain up to three sessions into one. A soft chime can play between steps, so you do not need to touch your phone.</p>
+  <div class="mix">
+    <div id="fSteps"></div>
+    <p id="fSum" aria-live="polite"></p>
+  </div>
+  <div class="mix">
+    <label class="sw"><span>Soft chime between steps</span><input type="checkbox" id="fChime"></label>
+    <label class="sw" id="fSpeakRow"><span>Spoken cues (optional, off by default)</span><input type="checkbox" id="fSpeak" data-speak="1"></label>
+  </div>
+  <p><b>Headphones on, please.</b> Start with the volume low.</p>
+  <button class="go" id="fBegin">Begin</button>
+  <p id="flowMsg" aria-live="polite"></p>
+  <button class="quiet" id="fBack">Back</button>
+  <p class="note">Do not use headphones where you need to hear traffic, alarms or announcements. Stop any time if you feel dizzy, overwhelmed, or your thoughts speed up instead of slowing down.</p>
 </section>
 
 <section id="month" class="screen">
@@ -325,13 +365,29 @@ var MODES = {
   reset:  {label:"Midday reset", secs:180, rate:0.20, freqs:[174.6,261.6,349.2],noise:0.30, cutoff:900,
            sub:"A short breath in your day.", notes:[261.6,293.7,329.6,392,440], gap:[2.5,4.5],
            mix:{hum:60,music:40,rain:0,ocean:0,wind:25}, breath:[4,4], pace:false, bg:"bg-reset.webp", accent:"#f4dd9a",
-           line:"Soften your jaw. Let your eyes rest on something far away."}
+           line:"Soften your jaw. Let your eyes rest on something far away."},
+  // new sessions (Dec 20): names and sounds are guesses, CHECK with Fred. Pictures are reused, new art can come later.
+  rainy:  {label:"Rain on the roof", secs:300, rate:0.06, freqs:[110,146.8,196],   noise:0.35, cutoff:450, order:4,
+           sub:"Let the day wash off.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
+           mix:{hum:35,music:15,rain:75,ocean:0,wind:0}, breath:[4,7], pace:false, bg:"bg-night.webp", accent:"#9fc7e8",
+           line:"Listen to the rain. Let your shoulders drop. Nothing needs you right now."},
+  tide:   {label:"Slow tide",       secs:300, rate:0.07, freqs:[98,146.8,196],     noise:0.40, cutoff:500, order:5,
+           sub:"Long waves, slow breath.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
+           mix:{hum:35,music:10,rain:0,ocean:80,wind:0}, breath:[4,6], pace:true, bg:"bg-moment.webp", accent:"#8fd3d0",
+           line:"Let each breath rise and fall like a wave. Breathe out slowly."},
+  air:    {label:"Open air",        secs:180, rate:0.12, freqs:[146.8,220,293.7],  noise:0.30, cutoff:800, order:6,
+           sub:"Fresh air for a tired mind.", notes:[261.6,293.7,329.6,392,440], gap:[3,5.5],
+           mix:{hum:30,music:25,rain:0,ocean:0,wind:70}, breath:[4,5], pace:false, bg:"bg-reset.webp", accent:"#c5e0a5",
+           line:"Feel the air on your face. Let your eyes rest far away. Take your time."}
 };
+var MODE_ORDER = ["night","moment","reset","tight","rainy","tide","air"];
 var FADE_IN = 3, FADE_OUT = 8;
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var AC = window.AudioContext || window.webkitAudioContext;
+var CAN_SPEAK = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
 var state = {mode:null, ctx:null, master:null, startT:0, timer:null, raf:null, stopping:false, lock:null,
-             mix:{hum:70,music:40,rain:0,ocean:0,wind:0}, pace:false, keep:false, secs:180, layers:null, noteTimer:null};
+             mix:{hum:70,music:40,rain:0,ocean:0,wind:0}, pace:false, keep:false, secs:180, layers:null, noteTimer:null,
+             flow:null, speak:false, advT:null, oldCtx:null, cueKey:"", cueN:0, feelModes:[]};
 
 function $(id){return document.getElementById(id);}
 var bgNow = null, bgFlip = false;
@@ -344,7 +400,7 @@ function setBg(file){
   on.style.backgroundImage = "url("+file+")"; on.classList.add("on"); off.classList.remove("on");
 }
 function show(id){
-  ["home","welcome","prep","play","done","install","routine","month"].forEach(function(s){$(s).classList.toggle("on", s===id);});
+  ["home","welcome","prep","play","done","install","routine","month","flow"].forEach(function(s){$(s).classList.toggle("on", s===id);});
   setBg((id==="prep"||id==="play") && state.mode ? MODES[state.mode].bg : (id==="done" ? "bg-done.webp" : "bg-home.webp"));
   if(id==="home") setGreet();
   document.documentElement.setAttribute("data-screen", id);
@@ -364,7 +420,10 @@ var CARDICON = {
   reset:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
   tight:  '<svg viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 4v3M5.5 7.5l1.7 1.7M18.5 7.5l-1.7 1.7"/></svg>'
 };
-var CARDACC = {night:"#f2c98f", moment:"#a9dcc0", reset:"#f4dd9a", tight:"#f2b8a2"};
+var CARDACC = {night:"#f2c98f", moment:"#a9dcc0", reset:"#f4dd9a", tight:"#f2b8a2", rainy:"#9fc7e8", tide:"#8fd3d0", air:"#c5e0a5"};
+CARDICON.rainy = '<svg viewBox="0 0 24 24"><path d="M7 14.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.6 1.6 3.4 3.4 0 0 1-.6 6.4"/><path d="M8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></svg>';
+CARDICON.tide = '<svg viewBox="0 0 24 24"><path d="M2.5 9c2.2 0 2.2 2 4.5 2s2.3-2 4.5-2 2.3 2 4.5 2 2.3-2 4.5-2"/><path d="M2.5 15c2.2 0 2.2 2 4.5 2s2.3-2 4.5-2 2.3 2 4.5 2 2.3-2 4.5-2"/></svg>';
+CARDICON.air = '<svg viewBox="0 0 24 24"><path d="M3 9h10.5a2.5 2.5 0 1 0-2.4-3.1"/><path d="M3 14h14.5a2.5 2.5 0 1 1-2.4 3.1"/></svg>';
 var ICONS = {
   hum:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 8.2a5.9 5.9 0 0 0 0 7.6M16.2 8.2a5.9 5.9 0 0 1 0 7.6M4.9 5.6a10 10 0 0 0 0 12.8M19.1 5.6a10 10 0 0 1 0 12.8"/></svg>',
   music: '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
@@ -453,6 +512,7 @@ function renderMix(){
       fr.appendChild(sv); fr.appendChild(rs); box.appendChild(fr); box.appendChild(ms);
     }
     if(id === "mixPrep" && MUSIC[state.mode]) sw("Add a soft music track (optional)", "data-music", state.music, function(on){ state.music = !!on; });
+    if(CAN_SPEAK) sw("Spoken cues (optional, off by default)", "data-speak", state.speak, setSpeak);
     sw("Keep playing if the screen locks (test)", "data-keep", state.keep, setKeep);
   });
   updateChips();
@@ -469,6 +529,32 @@ function toggleLayer(k){
 function setKeep(on){
   state.keep = !!on;
   document.querySelectorAll("input[data-keep]").forEach(function(c){ c.checked = state.keep; });
+}
+function setSpeak(on){
+  state.speak = !!on && CAN_SPEAK;
+  document.querySelectorAll("input[data-speak]").forEach(function(c){ c.checked = state.speak; });
+  if(!state.speak) hush();
+}
+function say(text){
+  if(!state.speak || !CAN_SPEAK) return;
+  try{
+    var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.8; u.pitch = 0.9; u.volume = 0.7;
+    var vs = window.speechSynthesis.getVoices() || [], pick = null;
+    for(var i=0;i<vs.length;i++){ if(vs[i].localService && /^en/i.test(vs[i].lang)){ pick = vs[i]; break; } }
+    if(pick){ u.voice = pick; u.lang = pick.lang; }
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function closeCtx(c){ try{ if(c && c.state !== "closed"){ var p = c.close(); if(p && p.catch) p.catch(function(){}); } }catch(e){} }
+function hush(){ try{ if(CAN_SPEAK) window.speechSynthesis.cancel(); }catch(e){} }
+function playChime(ctx, vol){
+  var t = ctx.currentTime + 0.05, peak = Math.max(0.01, 0.18*vol);
+  [[523.25,1],[783.99,0.45],[1046.5,0.2]].forEach(function(p){
+    var o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = p[0];
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak*p[1], t+0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+3.2);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+3.3);
+  });
 }
 function setLen(min){
   state.secs = min*60;
@@ -590,20 +676,58 @@ function setVolume(){
 
 function begin(){
   stopTest(); stopMusic();
-  var m = MODES[state.mode];
-  state.stopping = false;
+  startStep();
+  if(!state.ctx) return;
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){state.lock=l;}).catch(function(){}); }catch(e){}
+}
+function startStep(){
+  var m = MODES[state.mode], fl = state.flow;
+  state.stopping = false; state.cueKey = ""; state.cueN = 0;
   show("play");
   $("line").textContent = m.line;
+  var sl = $("stepLbl");
+  if(fl){ sl.textContent = "Step " + (fl.idx+1) + " of " + fl.steps.length + ": " + m.label; sl.style.display = "block"; }
+  else { sl.textContent = ""; sl.style.display = "none"; }
   try{ startSound(m); }catch(err){
     try{ if(state.ctx) state.ctx.close(); }catch(e){}
     state.ctx = null; state.master = null; state.layers = null;
-    show("prep"); var fm = $("favMsg"); if(fm) fm.textContent = "The sound could not start. Tap Begin to try again.";
+    if(fl){ state.flow = null; show("flow"); $("flowMsg").textContent = "The sound could not start. Tap Begin to try again."; }
+    else { show("prep"); var fm = $("favMsg"); if(fm) fm.textContent = "The sound could not start. Tap Begin to try again."; }
     return;
   }
-  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){state.lock=l;}).catch(function(){}); }catch(e){}
   state.timer = setInterval(tick,250);
   state.raf = requestAnimationFrame(frame);
   tick();
+  if(fl && fl.idx > 0) say("Step " + (fl.idx+1) + ". " + m.label + ". " + m.line);
+  else say(m.line);
+}
+// move to the next step of a flow: soft chime, a short pause, then the next sound
+function advance(){
+  var fl = state.flow, ctx = state.ctx;
+  try{ recordDone(state.mode); }catch(e){}
+  stopMusic(); hush();
+  clearInterval(state.timer); state.timer = null;
+  clearTimeout(state.noteTimer); state.noteTimer = null;
+  if(state.raf) cancelAnimationFrame(state.raf);
+  state.ctx = null; state.master = null; state.layers = null; state.stopping = false;
+  $("breath").textContent = ""; $("orb").style.opacity = 1;
+  var vol = parseInt($("vol").value,10)/100;
+  if(ctx){
+    if(fl.chime){ try{ playChime(ctx, vol); }catch(e){} }
+    state.oldCtx = ctx;
+    setTimeout(function(){ closeCtx(ctx); if(state.oldCtx === ctx) state.oldCtx = null; }, 4500);
+  }
+  fl.idx++; state.mode = fl.steps[fl.idx]; applyDefaults(state.mode); musicProbe(state.mode); renderMix();
+  show("play");
+  $("line").textContent = MODES[state.mode].line;
+  $("stepLbl").textContent = "Step " + (fl.idx+1) + " of " + fl.steps.length + ": " + MODES[state.mode].label;
+  $("time").textContent = fmt(state.secs);
+  state.advT = setTimeout(function(){
+    state.advT = null;
+    if(!state.flow) return;
+    if(document.hidden && !state.keep){ finish(false); return; }
+    startStep();
+  }, fl.chime ? 3200 : 1200);
 }
 
 function tick(){
@@ -618,7 +742,9 @@ function tick(){
     state.stopping = true;
     clearTimeout(state.noteTimer);
   }
-  if(left <= 0) finish(true);
+  if(left <= 0){
+    if(state.flow && state.flow.idx < state.flow.steps.length-1) advance(); else finish(true);
+  }
 }
 
 function frame(){
@@ -636,17 +762,26 @@ function frame(){
     $("orb").style.opacity = REDUCED ? (0.55+0.45*e) : 1;
     var txt = inhale ? "Breathe in" : hold ? "Hold gently" : "Breathe out";
     if($("breath").textContent !== txt) $("breath").textContent = txt;
+    if(state.speak && CAN_SPEAK && !hold && state.cueN < 6){
+      var ck = Math.floor(el/cyc) + (inhale ? "i" : "o");
+      if(ck !== state.cueKey && !window.speechSynthesis.speaking){ state.cueKey = ck; state.cueN++; say(txt); }
+    }
   }
   $("orb").style.transform = "translateX("+(p*room)+"px) scale("+sc+")";
   state.raf = requestAnimationFrame(frame);
 }
 
 function finish(natural){
-  stopMusic();
+  stopMusic(); hush();
   clearInterval(state.timer); state.timer = null;
   clearTimeout(state.noteTimer); state.noteTimer = null;
+  clearTimeout(state.advT); state.advT = null;
+  if(state.oldCtx){ closeCtx(state.oldCtx); state.oldCtx = null; }
   if(state.raf) cancelAnimationFrame(state.raf);
   var ctx = state.ctx; state.ctx = null;
+  state.feelModes = state.flow ? state.flow.steps.filter(function(x,i,a){ return a.indexOf(x) === i; }) : (state.mode ? [state.mode] : []);
+  state.flow = null;
+  $("stepLbl").textContent = ""; $("stepLbl").style.display = "none";
   if(ctx && state.mode && (natural || (ctx.currentTime - state.startT) >= 60)) try{ recordDone(state.mode); }catch(e){}
   if(ctx){
     try{
@@ -658,7 +793,9 @@ function finish(natural){
   if(state.lock){ try{state.lock.release();}catch(e){} state.lock=null; }
   state.master = null; state.layers = null; state.stopping = false;
   $("breath").textContent = ""; $("orb").style.opacity = 1;
+  if(natural) resetFeel();
   show(natural ? "done" : "home");
+  if(natural) say("You made a quiet moment. Take one slow breath.");
 }
 
 var MUSIC = {};
@@ -698,7 +835,7 @@ function testTone(){
 
 document.querySelectorAll("[data-mode]").forEach(function(b){
   b.addEventListener("click",function(){
-    state.mode = b.getAttribute("data-mode");
+    state.mode = b.getAttribute("data-mode"); state.flow = null;
     var m = MODES[state.mode];
     applyDefaults(state.mode); musicProbe(state.mode);
     $("prepTitle").textContent = m.label; $("prepSub").textContent = m.sub; LAST = {};
@@ -713,6 +850,70 @@ $("testBtn").addEventListener("click",function(){ if(!AC){alert("This browser ca
 $("startBtn").addEventListener("click",function(){ if(!AC){alert("This browser cannot play the sound.");return;} begin(); });
 $("stopBtn").addEventListener("click",function(){finish(false);});
 $("againBtn").addEventListener("click",function(){show("home");});
+function resetFeel(){
+  document.querySelectorAll("#feelBtns button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+  $("feelMsg").textContent = "";
+}
+document.querySelectorAll("#feelBtns button").forEach(function(b){
+  b.addEventListener("click", function(){
+    saveFeel(b.getAttribute("data-feel"));
+    document.querySelectorAll("#feelBtns button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    $("feelMsg").textContent = "Thank you. Saved on this phone only.";
+  });
+});
+
+/* ---------- build your own flow: up to three sessions in a row, saved on this phone only ---------- */
+var FLOWDEF = {steps:["reset","tight",""], chime:true};
+var flowCfg = JSON.parse(JSON.stringify(FLOWDEF));
+try{
+  var fsv = JSON.parse(localStorage.getItem("qr_flow")||"null");
+  if(fsv && Array.isArray(fsv.steps)){
+    var fst = [0,1,2].map(function(i){ var v = fsv.steps[i]; return MODES[v] ? v : ""; });
+    if(!fst[0]) fst[0] = "reset";
+    flowCfg = {steps:fst, chime: fsv.chime !== false};
+  }
+}catch(e){}
+function saveFlow(){ try{ localStorage.setItem("qr_flow", JSON.stringify(flowCfg)); }catch(e){} }
+function flowSum(){
+  var tot = 0, n = 0;
+  flowCfg.steps.forEach(function(k){ if(!k) return; n++; var f = favGet(k); tot += f ? f.secs : MODES[k].secs; });
+  $("fSum").textContent = n + (n === 1 ? " step" : " steps") + ", about " + Math.round(tot/60) + " minutes in all.";
+}
+function renderFlow(){
+  var box = $("fSteps"); box.innerHTML = "";
+  [0,1,2].forEach(function(i){
+    var row = document.createElement("div"); row.className = "fsel";
+    var lab = document.createElement("label"); lab.setAttribute("for","fs"+i); lab.textContent = i === 2 ? "Step 3 (optional)" : (i === 1 ? "Step 2 (optional)" : "Step 1");
+    var sel = document.createElement("select"); sel.id = "fs"+i;
+    if(i > 0){ var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "None"; sel.appendChild(o0); }
+    MODE_ORDER.forEach(function(k){ var o = document.createElement("option"); o.value = k; o.textContent = MODES[k].label + " (" + Math.round(MODES[k].secs/60) + " min)"; sel.appendChild(o); });
+    sel.value = flowCfg.steps[i] || "";
+    sel.addEventListener("change", function(){
+      flowCfg.steps[i] = sel.value;
+      if(i === 1 && !sel.value){ flowCfg.steps[2] = ""; $("fs2").value = ""; }
+      saveFlow(); flowSum();
+    });
+    row.appendChild(lab); row.appendChild(sel); box.appendChild(row);
+  });
+  $("fChime").checked = !!flowCfg.chime;
+  $("fSpeakRow").style.display = CAN_SPEAK ? "" : "none";
+  $("fSpeak").checked = state.speak;
+  $("flowMsg").textContent = "";
+  flowSum();
+}
+$("flowOpen").addEventListener("click", function(){ renderFlow(); show("flow"); });
+$("fBack").addEventListener("click", function(){ show("home"); });
+$("fChime").addEventListener("change", function(){ flowCfg.chime = $("fChime").checked; saveFlow(); });
+$("fSpeak").addEventListener("change", function(){ setSpeak($("fSpeak").checked); });
+$("fBegin").addEventListener("click", function(){
+  if(!AC){ alert("This browser cannot play the sound."); return; }
+  var steps = flowCfg.steps.filter(function(k, i, a){ return k && (i === 0 || a[i-1]); });
+  if(!steps.length) steps = ["reset"];
+  steps.forEach(musicProbe);
+  state.flow = {steps:steps, idx:0, chime:!!flowCfg.chime};
+  state.mode = steps[0]; applyDefaults(state.mode); LAST = {}; renderMix();
+  begin();
+});
 $("vol").addEventListener("input",setVolume);
 $("installOpen").addEventListener("click",function(){show("install");});
 $("installBack").addEventListener("click",function(){show("home");});
@@ -794,6 +995,15 @@ function recordDone(mode){
   if(doneLog[k].indexOf(mode) < 0) doneLog[k].push(mode);
   try{ localStorage.setItem("qr_done", JSON.stringify(doneLog)); }catch(e){}
 }
+var FEEL = {calmer:"Calmer", same:"About the same", notfit:"Not for me"};
+var feelLog = {};
+try{ feelLog = JSON.parse(localStorage.getItem("qr_feel")||"{}") || {}; }catch(e){}
+function saveFeel(v){
+  if(!FEEL[v]) return;
+  var k = dkey(new Date()); if(!feelLog[k] || typeof feelLog[k] !== "object") feelLog[k] = {};
+  (state.feelModes || []).forEach(function(m){ feelLog[k][m] = v; });
+  try{ localStorage.setItem("qr_feel", JSON.stringify(feelLog)); }catch(e){}
+}
 var MV = {y:0, m:0, sel:""};
 var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 var DOWN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -830,12 +1040,12 @@ function renderMonth(){
     var h = document.createElement("h2"); h.textContent = DOWN[sd.getDay()]+", "+MONTHS[sd.getMonth()]+" "+sd.getDate(); box.appendChild(h);
     var dn2 = doneLog[sk] || [], isPast = sd.getTime() < new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime();
     var pl2 = isPast ? [] : plannedFor(sd), rows = 0;
-    ROUTINE_ORDER.forEach(function(m){
+    MODE_ORDER.forEach(function(m){
       var did = dn2.indexOf(m) >= 0, plan = pl2.indexOf(m) >= 0;
       if(!did && !plan) return; rows++;
       var r = document.createElement("div"); r.className = "mitem";
       var a = document.createElement("span"); a.textContent = MODES[m].label;
-      var c = document.createElement("em"); c.textContent = did ? "Done" : t12(routine.time[m]);
+      var c = document.createElement("em"); var fv = feelLog[sk] && feelLog[sk][m]; c.textContent = did ? "Done" + (FEEL[fv] ? ", " + FEEL[fv] : "") : t12(routine.time[m]);
       r.appendChild(a); r.appendChild(c); box.appendChild(r);
     });
     if(!rows){ var e = document.createElement("p"); e.textContent = isPast ? "Nothing here yet." : "Nothing planned yet. Tap Change my routine to add some."; box.appendChild(e); }
@@ -846,8 +1056,9 @@ $("monthOpen").addEventListener("click", openMonth);
 $("rMonth").addEventListener("click", openMonth);
 $("mBack").addEventListener("click", function(){ show("home"); });
 $("mClear").addEventListener("click", function(){
-  if(!window.confirm("Clear the list of quiet moments kept on this phone? This cannot be undone.")) return;
+  if(!window.confirm("Clear the list of quiet moments, and how you said they felt, kept on this phone? This cannot be undone.")) return;
   doneLog = {}; try{ localStorage.removeItem("qr_done"); }catch(e){}
+  feelLog = {}; try{ localStorage.removeItem("qr_feel"); }catch(e){}
   if(typeof renderMonth === "function") renderMonth();
 });
 $("mRoutine").addEventListener("click", function(){ renderRoutine(); show("routine"); });
@@ -855,7 +1066,7 @@ $("mPrev").addEventListener("click", function(){ MV.m--; if(MV.m<0){ MV.m = 11; 
 $("mNext").addEventListener("click", function(){ MV.m++; if(MV.m>11){ MV.m = 0; MV.y++; } renderMonth(); });
 // leaving the page or hiding it always stops the sound
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden && state.ctx && !state.keep) finish(false);
+  if(document.hidden && (state.ctx || state.advT) && !state.keep) finish(false);
   if(!document.hidden && state.ctx && state.ctx.state==="suspended"){ try{state.ctx.resume();}catch(e){} }
 });
 
