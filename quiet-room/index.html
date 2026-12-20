@@ -242,6 +242,7 @@
     <button class="tile wide" id="flowOpen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h2.6M14.2 12h2.6"/></svg><b>Build your own flow</b><span>Chain sessions, with a soft chime</span></button>
   </div>
   <button class="quiet" id="installOpen">Keep Quiet Room on your phone</button>
+  <button class="quiet" id="welcomeReplay">Replay the welcome</button>
   <p class="note">Private: nothing leaves your phone and nothing is collected. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy details</a></p>
 </section>
 
@@ -1115,6 +1116,21 @@ document.documentElement.setAttribute("data-screen","home");
   sp.addEventListener("click", end);
   document.addEventListener("keydown", end, {once:true});
   setTimeout(end, 2000);
+})();
+/* replay the welcome screen any time (small link on home, changes nothing saved) */
+(function(){
+  var b = $("welcomeReplay"), sp = $("splash"); if(!b) return;
+  b.addEventListener("click", function(){
+    var done = false;
+    sp.classList.add("on"); show("welcome");
+    function end(){
+      if(done) return; done = true;
+      sp.classList.add("out");
+      setTimeout(function(){ sp.classList.remove("on"); sp.classList.remove("out"); }, 520);
+    }
+    sp.addEventListener("click", end, {once:true});
+    setTimeout(end, 2000);
+  });
 })();
 
 (function(){ var box=$("motes"); if(!box) return;
