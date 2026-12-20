@@ -195,10 +195,22 @@
   .favs button{flex:1;min-height:48px;padding:8px 10px;font-size:16px;border-radius:13px}
   .favmsg{margin:5px 0 0;font-size:14px;color:var(--soft);min-height:20px}
   h1:focus,h2:focus{outline:none}
+
+  /* welcome (first open only) */
+  #splash{position:fixed;inset:0;z-index:50;background:#1d2433;display:none;flex-direction:column;align-items:center;justify-content:center;gap:13px;opacity:1;transition:opacity .5s ease;cursor:pointer}
+  #splash.on{display:flex}
+  #splash.out{opacity:0}
+  #splash img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 60px rgba(242,184,162,.35);animation:spIn 1.1s ease both}
+  #splash b{font-family:Georgia,serif;font-size:37px;font-weight:400;color:#f3efe8;animation:spIn 1.1s .25s ease both}
+  #splash span{font-size:18px;color:#b9c0d0;animation:spIn 1.1s .5s ease both}
+  @keyframes spIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#splash,#splash img,#splash b,#splash span{animation:none;transition:none}}
+  .wq{font-family:Georgia,serif;font-size:29px;font-weight:400;margin:0;color:var(--ink);text-shadow:0 2px 14px rgba(10,14,24,.7)}
 </style>
 </head>
 <body>
 <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><div class="veil"></div><div id="motes"></div>
+<div id="splash" aria-hidden="true"><img src="icon-192.png" alt="" width="112" height="112"><b>Quiet Room</b><span>Slow sound, ear to ear.</span></div>
 <main>
 
 <section id="home" class="screen on">
@@ -216,6 +228,16 @@
   </div>
   <button class="quiet" id="installOpen">Keep Quiet Room on your phone</button>
   <p class="note">Private: nothing leaves your phone and nothing is collected. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy details</a></p>
+</section>
+
+<section id="welcome" class="screen">
+  <h1 class="wq" id="welcomeH">What do you need right now?</h1>
+  <p class="lead">Pick one and we will start there. You can skip this.</p>
+  <button class="card" data-mode="night"><span class="cap"><b>Night</b><span>Ease into sleep</span></span><em>5 min</em></button>
+  <button class="card" data-mode="moment"><span class="cap"><b>Hard moment</b><span>For when everything feels loud</span></span><em>3 min</em></button>
+  <button class="card" data-mode="reset"><span class="cap"><b>Midday reset</b><span>A short breath in your day</span></span><em>3 min</em></button>
+  <button class="card" data-mode="tight"><span class="cap"><b>Room to breathe</b><span>Make the space feel bigger</span></span><em>2 min</em></button>
+  <button class="quiet" id="welcomeSkip">Skip for now</button>
 </section>
 
 <section id="prep" class="screen">
@@ -322,7 +344,7 @@ function setBg(file){
   on.style.backgroundImage = "url("+file+")"; on.classList.add("on"); off.classList.remove("on");
 }
 function show(id){
-  ["home","prep","play","done","install","routine","month"].forEach(function(s){$(s).classList.toggle("on", s===id);});
+  ["home","welcome","prep","play","done","install","routine","month"].forEach(function(s){$(s).classList.toggle("on", s===id);});
   setBg((id==="prep"||id==="play") && state.mode ? MODES[state.mode].bg : (id==="done" ? "bg-done.webp" : "bg-home.webp"));
   if(id==="home") setGreet();
   document.documentElement.setAttribute("data-screen", id);
@@ -849,6 +871,28 @@ document.querySelectorAll("button.card").forEach(function(b){
 setBg("bg-home.webp"); setGreet();
 document.querySelectorAll("button.card").forEach(function(b){ var k=b.getAttribute("data-mode"); b.style.setProperty("--card-accent", CARDACC[k]); b.querySelector("b").insertAdjacentHTML("afterbegin", CARDICON[k]); });
 document.documentElement.setAttribute("data-screen","home");
+/* ---------- first open only: welcome screen, then one optional question ---------- */
+(function(){
+  var sp = $("splash"), ok = false;
+  try{ localStorage.setItem("qr_probe","1"); localStorage.removeItem("qr_probe"); ok = true; }catch(e){}
+  var seen = true;
+  try{ seen = localStorage.getItem("qr_seen") === "1"; }catch(e){ seen = true; }
+  $("welcomeSkip").addEventListener("click", function(){ show("home"); });
+  if(!ok || seen){ return; }
+  try{ localStorage.setItem("qr_seen","1"); }catch(e){}
+  var done = false;
+  sp.classList.add("on");
+  show("welcome");
+  function end(){
+    if(done) return; done = true;
+    sp.classList.add("out");
+    setTimeout(function(){ sp.classList.remove("on"); sp.classList.remove("out"); }, 520);
+  }
+  sp.addEventListener("click", end);
+  document.addEventListener("keydown", end, {once:true});
+  setTimeout(end, 2000);
+})();
+
 (function(){ var box=$("motes"); if(!box) return;
   for(var i=0;i<14;i++){ var d=document.createElement("i"), z=3+Math.random()*4;
     d.style.cssText="left:"+(Math.random()*100)+"%;width:"+z+"px;height:"+z+"px;animation-duration:"+(16+Math.random()*16)+"s;animation-delay:-"+(Math.random()*30)+"s;--dx:"+((Math.random()*80-40))+"px";
