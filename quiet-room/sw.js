@@ -1,0 +1,13 @@
+var V = "quiet-room-v1-22";
+var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-thumb.jpg", "./bg-home.webp", "./bg-night.webp", "./bg-moment.webp", "./bg-reset.webp", "./bg-done.webp", "./bg-sky.webp"];
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (k) {
+    return Promise.all(k.filter(function (x) { return x.indexOf("quiet-room-") === 0 && x !== V; }).map(function (x) { return caches.delete(x); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function (e) {
+  e.respondWith(caches.match(e.request).then(function (r) { return r || fetch(e.request).then(function (n) { if (n && n.ok && e.request.method === "GET" && e.request.url.indexOf("/music-") > -1) { var cp = n.clone(); caches.open(V).then(function (c) { c.put(e.request, cp); }); } return n; }).catch(function () { return e.request.mode === "navigate" ? caches.match("./index.html") : Response.error(); }); }));
+});
