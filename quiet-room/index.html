@@ -107,7 +107,7 @@
   @media (prefers-reduced-motion:reduce){.orb{transition:none}.orb::before,.orb::after{animation:none;display:none}}
 
   /* warm pass (Dec 19): frosted warm panels, floating glow, drifting light, accent per mode */
-  body{overflow-x:hidden}
+  html,body{overflow-x:hidden}
   button,.mix,details{background:rgba(40,36,52,.46);border:1px solid rgba(255,225,205,.22);box-shadow:inset 0 1px 0 rgba(255,235,220,.16),0 8px 30px rgba(8,12,22,.22);-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1)}
   button.card{border:1px solid rgba(255,225,205,.2)}
   .go{background:var(--glow);border-color:var(--glow);box-shadow:0 6px 28px color-mix(in srgb,var(--glow) 45%,transparent)}
@@ -389,7 +389,7 @@ var AC = window.AudioContext || window.webkitAudioContext;
 var CAN_SPEAK = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
 var state = {mode:null, ctx:null, master:null, startT:0, timer:null, raf:null, stopping:false, lock:null,
              mix:{hum:70,music:40,rain:0,ocean:0,wind:0,nwhite:0,npink:0,nbrown:0}, pace:false, keep:false, secs:180, layers:null, noteTimer:null,
-             flow:null, speak:false, advT:null, oldCtx:null, cueKey:"", cueN:0, feelModes:[]};
+             flow:null, move:true, speed:1, lfo:null, depth:null, speak:false, advT:null, oldCtx:null, cueKey:"", cueN:0, feelModes:[]};
 
 function $(id){return document.getElementById(id);}
 var bgNow = null, bgFlip = false;
@@ -517,6 +517,14 @@ function renderMix(){
       fr.appendChild(sv); fr.appendChild(rs); box.appendChild(fr); box.appendChild(ms);
     }
     if(id === "mixPrep" && MUSIC[state.mode]) sw("Add a soft music track (optional)", "data-music", state.music, function(on){ state.music = !!on; });
+    sw("Move the sound slowly from ear to ear (turn off to keep it in the middle)", "data-move", state.move, setMove);
+    var sp2 = document.createElement("div"); sp2.className = "fsel";
+    var sl2 = document.createElement("label"); sl2.textContent = "How fast it moves"; sl2.setAttribute("for", id+"_speed");
+    var se2 = document.createElement("select"); se2.id = id+"_speed"; se2.setAttribute("data-speed","1");
+    [["0.6","Slower"],["1","As the session sets it"],["1.5","Faster"]].forEach(function(o){ var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; se2.appendChild(op); });
+    se2.value = String(state.speed);
+    se2.addEventListener("change", function(){ setSpeed(parseFloat(se2.value)); });
+    sp2.appendChild(sl2); sp2.appendChild(se2); box.appendChild(sp2);
     if(CAN_SPEAK) sw("Spoken cues (optional, off by default)", "data-speak", state.speak, setSpeak);
     sw("Keep playing if the screen locks (test)", "data-keep", state.keep, setKeep);
   });
@@ -530,6 +538,24 @@ function updateChips(){
 function toggleLayer(k){
   if(state.mix[k] > 0){ LAST[k] = state.mix[k]; setLayer(k, 0); }
   else { setLayer(k, LAST[k] || (state.mode && MODES[state.mode].mix[k]) || 50); }
+}
+function applyMove(){
+  var ctx = state.ctx; if(!ctx || !state.lfo || !state.depth || state.stopping || !state.mode) return;
+  var t = ctx.currentTime;
+  try{
+    state.depth.gain.setTargetAtTime(state.move ? 0.9 : 0, t, 0.6);
+    state.lfo.frequency.setTargetAtTime(MODES[state.mode].rate * state.speed, t, 0.3);
+  }catch(e){}
+}
+function setMove(on){
+  state.move = !!on;
+  document.querySelectorAll("input[data-move]").forEach(function(c){ c.checked = state.move; });
+  applyMove();
+}
+function setSpeed(v){
+  state.speed = (v > 0 && v < 4) ? v : 1;
+  document.querySelectorAll("select[data-speed]").forEach(function(c){ c.value = String(state.speed); });
+  applyMove();
 }
 function setKeep(on){
   state.keep = !!on;
@@ -667,8 +693,8 @@ function startSound(m){
   var bng = ctx.createGain(); bng.gain.value = 0.7; bn.connect(bnl); bnl.connect(bng); bng.connect(L.nbrown); bn.start();
 
   // the slow side to side move (same as v0)
-  var lfo = ctx.createOscillator(); lfo.type="sine"; lfo.frequency.value=m.rate;
-  var depth = ctx.createGain(); depth.gain.value = 0.9;
+  var lfo = ctx.createOscillator(); lfo.type="sine"; lfo.frequency.value=m.rate*state.speed;
+  var depth = ctx.createGain(); depth.gain.value = state.move ? 0.9 : 0; state.lfo = lfo; state.depth = depth;
   lfo.connect(depth); depth.connect(pan.pan); lfo.start();
   mix.connect(pan); pan.connect(master); master.connect(ctx.destination);
   var vol = parseInt($("vol").value,10)/100;
