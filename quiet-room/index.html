@@ -25,7 +25,7 @@
   html,body{margin:0;height:100%;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   .bg{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease}
   .bg.on{opacity:1}
-  .veil{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(29,36,51,.22) 0%,rgba(29,36,51,.5) 45%,rgba(29,36,51,.82) 100%)}
+  .veil{position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(29,36,51,var(--vf,0)),rgba(29,36,51,var(--vf,0))),linear-gradient(180deg,rgba(29,36,51,.22) 0%,rgba(29,36,51,.5) 45%,rgba(29,36,51,.82) 100%)}
   main{max-width:480px;margin:0 auto;min-height:100%;padding:calc(28px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:21px}
   h1{font-size:29px;margin:8px 0 0;font-weight:600}
   p{line-height:1.5;font-size:18px;margin:0;color:#d6dbe6;text-shadow:0 1px 8px rgba(10,14,24,.6)}
@@ -215,7 +215,7 @@
     <button class="tile" id="monthOpen"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="9" cy="14.5" r="1" fill="currentColor"/><circle cx="13" cy="14.5" r="1" fill="currentColor"/></svg><b>My month</b><span>Your quiet moments</span></button>
   </div>
   <button class="quiet" id="installOpen">Keep Quiet Room on your phone</button>
-  <p class="note">Private: nothing leaves your phone and nothing is collected. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything.</p>
+  <p class="note">Private: nothing leaves your phone and nothing is collected. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy details</a></p>
 </section>
 
 <section id="prep" class="screen">
@@ -313,8 +313,10 @@ var state = {mode:null, ctx:null, master:null, startT:0, timer:null, raf:null, s
 
 function $(id){return document.getElementById(id);}
 var bgNow = null, bgFlip = false;
+var VF = {"bg-night.webp":.06,"bg-moment.webp":.14,"bg-sky.webp":.5,"bg-reset.webp":.4,"bg-done.webp":.64};
 function setBg(file){
   if(file===bgNow) return; bgNow = file;
+  document.documentElement.style.setProperty("--vf", VF[file]||0);
   bgFlip = !bgFlip;
   var on = $(bgFlip?"bgA":"bgB"), off = $(bgFlip?"bgB":"bgA");
   on.style.backgroundImage = "url("+file+")"; on.classList.add("on"); off.classList.remove("on");

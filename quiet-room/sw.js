@@ -1,5 +1,5 @@
-var V = "quiet-room-v1-22";
-var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-thumb.jpg", "./bg-home.webp", "./bg-night.webp", "./bg-moment.webp", "./bg-reset.webp", "./bg-done.webp", "./bg-sky.webp"];
+var V = "quiet-room-v1-23";
+var FILES = ["./", "./index.html", "./manifest.webmanifest", "./privacy.html", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-thumb.jpg", "./bg-home.webp", "./bg-night.webp", "./bg-moment.webp", "./bg-reset.webp", "./bg-done.webp", "./bg-sky.webp"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
