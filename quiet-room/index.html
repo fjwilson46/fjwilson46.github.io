@@ -382,10 +382,11 @@
     <p id="fSum" aria-live="polite"></p>
   </div>
   <div class="mix">
-    <label class="sw"><span>Soft chime between steps</span><input type="checkbox" id="fChime"></label>
+    <label class="sw"><span>Soft chime between sessions</span><input type="checkbox" id="fChime"></label>
+    <label class="sw"><span>Soft chime for moves inside a session</span><input type="checkbox" id="fChimeIn"></label>
     <label class="sw" id="fSpeakRow"><span>Spoken cues (optional, off by default)</span><input type="checkbox" id="fSpeak" data-speak="1"></label>
   </div>
-  <p><b>Headphones on, please.</b> Start with the volume low.</p>
+  <p>Headphones work best. Start with the volume low. Skip any move, or breathe normally instead, if you prefer.</p>
   <button class="go" id="fBegin">Begin</button>
   <p id="flowMsg" aria-live="polite"></p>
   <button class="quiet" id="fBack">Back</button>
@@ -545,11 +546,11 @@ var MODES = {
              {d:30,text:"Pick something small that you like, or a warm drink. Have as much or as little as you want. If you are not eating now, just hold a cup and pretend. Stop any time."},
              {d:25,label:"Look",text:"Take one slow breath. Look at it. Notice the color and the shape."},
              {d:25,label:"Smell",text:"Bring it close. Notice the smell. Take your time."},
-             {d:30,label:"First bite",text:"Take the first bite or sip, very slowly. Let it rest in your mouth."},
+             {d:30,label:"First bite",text:"Take a small bite or sip at your own pace, or skip the food. Let it rest, very slowly."},
              {d:40,label:"Slowly",text:"Chew slowly. Notice the taste and the feel of it. There is no hurry."},
              {d:25,label:"Pause",text:"Set your fork or cup down. Take one slow breath."},
              {d:40,label:"Again",text:"When you are ready, take another bite or sip the same way. Go at your own pace."},
-             {d:25,text:"Take one more slow breath. Thank yourself for the pause."}
+             {d:25,text:"Take one more slow breath. Take a small pause before the next thing."}
            ]}
 };
 Object.keys(MODES).forEach(function(k){ var m = MODES[k]; if(m.script){ m.secs = m.script.reduce(function(a,x){ return a + x.d; }, 0); m.line = m.script[0].text; } });
@@ -705,7 +706,7 @@ function renderMix(){
       fr.appendChild(sv); fr.appendChild(rs); box.appendChild(fr); box.appendChild(ms);
     }
     if(id === "mixPrep" && MUSIC[state.mode]) sw("Add a soft music track (optional)", "data-music", state.music, function(on){ state.music = !!on; });
-    if(state.mode && (MODES[state.mode].chime || (MODES[state.mode].script && MODES[state.mode].script.some(function(x){ return x.chime; })))) sw("Soft chime to move on", "data-schime", state.sChime, function(on){ state.sChime = !!on; document.querySelectorAll("input[data-schime]").forEach(function(c){ c.checked = state.sChime; }); });
+    if(state.mode && (MODES[state.mode].chime || (MODES[state.mode].script && MODES[state.mode].script.some(function(x){ return x.chime; })))) sw("Soft chime for moves in this session", "data-schime", state.sChime, function(on){ state.sChime = !!on; try{ localStorage.setItem("qr_chimein", state.sChime ? "1" : "0"); }catch(e){} document.querySelectorAll("input[data-schime]").forEach(function(c){ c.checked = state.sChime; }); });
     sw("Move the sound slowly from ear to ear (turn off to keep it in the middle)", "data-move", state.move, setMove);
     var sp2 = document.createElement("div"); sp2.className = "fsel";
     var sl2 = document.createElement("label"); sl2.textContent = "How fast it moves"; sl2.setAttribute("for", id+"_speed");
@@ -1245,10 +1246,15 @@ function readFlow(){
       cfg = {steps:fst, chime: fsv.chime !== false};
     }
   }catch(e){}
+  var cp = chimePref(); if(cp !== null) cfg.chime = cp;
   return cfg;
 }
 var flowCfg = readFlow();
-function saveFlow(){ try{ localStorage.setItem("qr_flow", JSON.stringify(flowCfg)); }catch(e){} }
+var flowIsPreset = false;
+function saveFlow(){ if(flowIsPreset) return; try{ localStorage.setItem("qr_flow", JSON.stringify(flowCfg)); }catch(e){} }
+function chimePref(){ try{ var v = localStorage.getItem("qr_chime"); if(v === "0") return false; if(v === "1") return true; }catch(e){} return null; }
+function saveChimePref(on){ try{ localStorage.setItem("qr_chime", on ? "1" : "0"); }catch(e){} }
+try{ var cin = localStorage.getItem("qr_chimein"); if(cin === "0") state.sChime = false; }catch(e){}
 function flowSum(){
   var tot = 0, n = 0;
   flowCfg.steps.forEach(function(k){ if(!k) return; n++; var f = favGet(k); tot += f ? f.secs : MODES[k].secs; });
@@ -1275,6 +1281,7 @@ function renderFlow(){
     row.appendChild(lab); row.appendChild(sel); box.appendChild(row);
   });
   $("fChime").checked = !!flowCfg.chime;
+  $("fChimeIn").checked = !!state.sChime;
   $("fSpeakRow").style.display = CAN_SPEAK ? "" : "none";
   $("fSpeak").checked = state.speak;
   $("flowMsg").textContent = "";
@@ -1297,6 +1304,7 @@ function openFlowScreen(title, intro){
 }
 $("flowOpen").addEventListener("click", function(){
   flowCfg = readFlow();
+  flowIsPreset = false;
   openFlowScreen("Build your own flow", "Chain up to three sessions into one. Pick one from each kind of pause, or any you like. A soft chime can play between steps, so you do not need to touch your phone.");
 });
 document.querySelectorAll("[data-cat]").forEach(function(b){
@@ -1310,12 +1318,18 @@ document.querySelectorAll("[data-preset]").forEach(function(b){
   b.addEventListener("click", function(){
     var p = PRESETS[b.getAttribute("data-preset")]; if(!p) return;
     var st = p.steps.slice(); while(st.length < 3) st.push("");
-    flowCfg = {steps:st, chime:true};
+    var cpf = chimePref();
+    flowCfg = {steps:st, chime: cpf === null ? readFlow().chime : cpf};
+    flowIsPreset = true;
     openFlowScreen(p.name, "Ready to go. Put your headphones on, keep the volume low, and tap Begin. You can change any step first if you like.");
   });
 });
 $("fBack").addEventListener("click", function(){ show("home"); });
-$("fChime").addEventListener("change", function(){ flowCfg.chime = $("fChime").checked; saveFlow(); });
+$("fChime").addEventListener("change", function(){ flowCfg.chime = $("fChime").checked; saveChimePref(flowCfg.chime); saveFlow(); });
+$("fChimeIn").addEventListener("change", function(){
+  state.sChime = $("fChimeIn").checked;
+  try{ localStorage.setItem("qr_chimein", state.sChime ? "1" : "0"); }catch(e){}
+});
 $("fSpeak").addEventListener("change", function(){ setSpeak($("fSpeak").checked); });
 $("fBegin").addEventListener("click", function(){
   if(!AC){ alert("This browser cannot play the sound."); return; }
