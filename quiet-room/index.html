@@ -240,6 +240,12 @@
          background:radial-gradient(circle at 35% 30%,#fff3ec,var(--glow) 60%);box-shadow:0 0 22px 7px color-mix(in srgb,var(--glow) 55%,transparent)}
   .stage.boxmode .boxsq{display:block}
   .stage.boxmode .orb{display:none}
+  .fig{display:none;position:absolute;left:0;top:0;width:100%;height:100%}
+  .stage.figmode .fig{display:block}
+  .stage.figmode .orb{display:none}
+  #play.scripted .stage.figmode{height:200px;flex:none}
+  .fig .fs{stroke:var(--glow)} .fig .ff{fill:var(--glow)} .fig .ks{stroke:#b5835f} .fig .kf{fill:#b5835f}
+  .fig .pn{fill:#4a5a78} .fig .hr{fill:#2a1f18} .fig .ch{fill:none;stroke:rgba(243,239,232,.22);stroke-width:4;stroke-linecap:round}
   .bq{min-height:48px}
 </style>
 </head>
@@ -302,7 +308,7 @@
 
 <section id="play" class="screen">
   <div class="pbody">
-  <div class="stage" id="stage" aria-hidden="true"><div class="orb" id="orb"></div><div class="boxsq" id="boxsq"><i id="boxdot"></i></div></div>
+  <div class="stage" id="stage" aria-hidden="true"><div class="orb" id="orb"></div><div class="boxsq" id="boxsq"><i id="boxdot"></i></div><svg class="fig" id="fig" viewBox="0 0 200 190" preserveAspectRatio="xMidYMid meet" focusable="false"></svg></div>
   <p class="steplbl" id="stepLbl" role="status" aria-live="polite"></p>
   <div class="time" id="time" aria-live="off">0:00</div>
   <label for="vol">Volume</label>
@@ -449,19 +455,19 @@ var MODES = {
              {d:16,label:"Let go",chime:1,text:"Let go. Let your jaw and eyes soften."},
              {d:30,text:"Now notice your whole body, resting. Take one slow breath in, and one slow breath out. When you are ready, wiggle your fingers and toes, and open your eyes."}
            ]},
-  stretch:{label:"Gentle Stretch", rate:0.07, freqs:[146.8,220,293.7], noise:0.30, cutoff:700, chime:true,
+  stretch:{label:"Gentle Stretch", rate:0.07, freqs:[146.8,220,293.7], noise:0.30, cutoff:700, chime:true, fig:true,
            sub:"Six easy moves, seated. A chime says when to move on.", notes:[261.6,293.7,329.6,392,440], gap:[3.5,6],
            mix:{hum:40,music:30,rain:0,ocean:0,wind:25}, breath:[4,5], pace:false, bg:"bg-reset.webp", accent:"#f4dd9a",
            safe:"Go only as far as feels easy. Skip any move. Stop if anything hurts. Stop any time. Quiet Room is for relaxation, not medical care.",
            script:[
-             {d:20,text:"Sit tall in a chair with your feet flat on the floor. Move slowly, and only as far as feels easy. Skip any move. Stop if anything hurts."},
-             {d:30,label:"Neck",count:1,text:"Neck. Let your right ear drop toward your right shoulder. Breathe slowly. Halfway through, lift up and let your left ear drop to the left."},
-             {d:30,label:"Shoulders",count:1,text:"Shoulders. Lift them up toward your ears, then roll them back and down. Keep it slow."},
-             {d:30,label:"Wrists",count:1,text:"Wrists and hands. Hold your arms out in front of you. Make slow circles with your wrists, then open and close your hands."},
-             {d:30,label:"Upper back",count:1,text:"Upper back. Cross your arms and give yourself a hug. Let your head and back round forward a little."},
-             {d:30,label:"Side reach, right",count:1,text:"Side reach. Lift your right arm up and lean gently to the left. Keep both hips on the chair."},
-             {d:30,label:"Side reach, left",count:1,text:"Other side. Lift your left arm up and lean gently to the right. Keep both hips on the chair."},
-             {d:20,text:"Sit tall again and let your arms rest. Take one slow breath. Notice how you feel, whatever it is."}
+             {d:20,pose:"sit",text:"Sit tall in a chair with your feet flat on the floor. Move slowly, and only as far as feels easy. Skip any move. Stop if anything hurts."},
+             {d:30,label:"Neck",count:1,pose:"neck",text:"Neck. Let your right ear drop toward your right shoulder. Breathe slowly. Halfway through, lift up and let your left ear drop to the left."},
+             {d:30,label:"Shoulders",count:1,pose:"shoulders",text:"Shoulders. Lift them up toward your ears, then roll them back and down. Keep it slow."},
+             {d:30,label:"Wrists",count:1,pose:"wrists",text:"Wrists and hands. Hold your arms out in front of you. Make slow circles with your wrists, then open and close your hands."},
+             {d:30,label:"Upper back",count:1,pose:"hug",text:"Upper back. Cross your arms and give yourself a hug. Let your head and back round forward a little."},
+             {d:30,label:"Side reach, right",count:1,pose:"reachR",text:"Side reach. Lift your right arm up and lean gently to the left. Keep both hips on the chair."},
+             {d:30,label:"Side reach, left",count:1,pose:"reachL",text:"Other side. Lift your left arm up and lean gently to the right. Keep both hips on the chair."},
+             {d:20,pose:"sit",text:"Sit tall again and let your arms rest. Take one slow breath. Notice how you feel, whatever it is."}
            ]},
   place:  {label:"Calm Place", rate:0.05, freqs:[98,146.8,196], noise:0.35, cutoff:480,
            sub:"Picture somewhere quiet, one sense at a time.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
@@ -751,7 +757,67 @@ function setPace(on){
   if(!state.pace){ $("breath").textContent = ""; $("orb").style.opacity = 1; }
   setBoxView();
 }
-function setBoxView(){ $("stage").classList.toggle("boxmode", !!(state.pace && state.mode && MODES[state.mode].box && state.ctx)); }
+function setBoxView(){
+  $("stage").classList.toggle("boxmode", !!(state.pace && state.mode && MODES[state.mode].box && state.ctx));
+  $("stage").classList.toggle("figmode", !!(state.mode && MODES[state.mode].fig && state.ctx));
+}
+/* ---------- the faceless figure for Gentle Stretch (drawn here, no outside art) ---------- */
+function armSVG(id,x){
+  return '<g id="'+id+'"><line class="fs" x1="'+x+'" y1="70" x2="'+x+'" y2="92" stroke-width="12" stroke-linecap="round"/><circle class="ff" cx="'+x+'" cy="70" r="8"/>'+
+    '<line class="ks" x1="'+x+'" y1="92" x2="'+x+'" y2="100" stroke-width="9" stroke-linecap="round"/>'+
+    '<g id="'+id+'f"><line class="ks" x1="'+x+'" y1="100" x2="'+x+'" y2="124" stroke-width="9" stroke-linecap="round"/><circle class="kf" id="'+id+'h" cx="'+x+'" cy="128" r="6"/></g></g>';
+}
+function buildFig(){
+  var f = $("fig"); if(!f || f.firstChild) return;
+  f.innerHTML =
+    '<path class="ch" d="M66 66V126M134 66V126M58 130H142M66 130V178M134 130V178"/>'+
+    '<rect class="pn" x="74" y="118" width="24" height="16" rx="8"/><rect class="pn" x="102" y="118" width="24" height="16" rx="8"/>'+
+    '<rect class="pn" x="77" y="130" width="18" height="44" rx="8"/><rect class="pn" x="105" y="130" width="18" height="44" rx="8"/>'+
+    '<ellipse class="hr" cx="84" cy="177" rx="12" ry="5"/><ellipse class="hr" cx="116" cy="177" rx="12" ry="5"/>'+
+    '<g id="fT"><path class="ff" d="M75 66Q100 56 125 66L128 126H72Z"/>'+
+    '<rect class="kf" x="94" y="50" width="12" height="14" rx="5"/>'+
+    '<g id="fH"><ellipse class="kf" cx="100" cy="38" rx="13" ry="15"/><path class="hr" d="M86 38Q85 21 100 21Q115 21 114 38Q107 29 100 29Q93 29 86 38Z"/></g>'+
+    armSVG("fAL",80)+armSVG("fAR",120)+'</g>';
+}
+buildFig();
+function kfv(u, pts){
+  if(u <= pts[0][0]) return pts[0][1];
+  for(var i=1;i<pts.length;i++){
+    if(u <= pts[i][0]){ var a = pts[i-1], b = pts[i], x = (u-a[0])/(b[0]-a[0]); x = x*x*(3-2*x); return a[1]+(b[1]-a[1])*x; }
+  }
+  return pts[pts.length-1][1];
+}
+function drawFig(t, d, pose){
+  var u = d > 0 ? Math.min(1, Math.max(0, t/d)) : 0, S = REDUCED;
+  var tr=0, ts=1, hr=0, hy=0, uL=0, uR=0, rL=-30, rR=30, liftL=0, liftR=0, hx=0, hy2=0, hs=1;
+  var env = kfv(u, [[0,0],[.16,1],[.84,1],[1,0]]); if(S) env = 1;
+  if(pose === "neck"){ hr = S ? -20 : kfv(u, [[0,0],[.12,-20],[.42,-20],[.5,0],[.58,20],[.88,20],[1,0]]); }
+  else if(pose === "shoulders"){
+    var c = S ? .25 : (u*5)%1, lf = kfv(c, [[0,0],[.3,1],[.5,1],[.9,0],[1,0]]);
+    liftL = liftR = 9*lf; hy = -4*lf; uL = 8*lf; uR = -8*lf;
+  }
+  else if(pose === "wrists"){
+    uL = 22*env; uR = -22*env; rL = -30+(180+30)*env; rR = 30-(180+30)*env;
+    if(!S && u > .15 && u < .85){ var w = t*4.4; hx = 4*Math.cos(w); hy2 = 4*Math.sin(w); if(u > .55) hs = 1 + .3*(0.5+0.5*Math.sin(t*3.2)); }
+  }
+  else if(pose === "hug"){
+    uL = -12*env; uR = 12*env; rL = -30+(-101+30)*env; rR = 30+(101-30)*env; hy = 7*env; ts = 1-.05*env; hr = 6*env;
+  }
+  else if(pose === "reachR"){ tr = 12*env; uL = 170*env; rL = -30*(1-env); }
+  else if(pose === "reachL"){ tr = -12*env; uR = -170*env; rR = 30*(1-env); }
+  else if(!S){ ts = 1 + .008*Math.sin(t*1.1); }
+  var T = $("fT"), H = $("fH"), L = $("fAL"), R = $("fAR");
+  if(!T) return;
+  T.setAttribute("transform","rotate("+tr+" 100 126) translate(0 126) scale(1 "+ts+") translate(0 -126)");
+  H.setAttribute("transform","translate(0 "+hy+") rotate("+hr+" 100 56)");
+  L.setAttribute("transform","translate(0 "+(-liftL)+") rotate("+uL+" 80 70)");
+  R.setAttribute("transform","translate(0 "+(-liftR)+") rotate("+uR+" 120 70)");
+  $("fALf").setAttribute("transform","rotate("+rL+" 80 100)");
+  $("fARf").setAttribute("transform","rotate("+rR+" 120 100)");
+  var hh = (pose === "wrists") ? "translate("+(80+hx)+" "+(128+hy2)+") scale("+hs+") translate(-80 -128)" : "";
+  $("fALh").setAttribute("transform", hh);
+  $("fARh").setAttribute("transform", (pose === "wrists") ? "translate("+(120-hx)+" "+(128+hy2)+") scale("+hs+") translate(-120 -128)" : "");
+}
 function setLayer(k, v){
   state.mix[k] = v;
   updateChips();
@@ -953,7 +1019,7 @@ function scriptTick(m, el){
   var st = s[idx];
   if(idx !== state.scriptI){
     var first = state.scriptI < 0;
-    state.scriptI = idx;
+    state.scriptI = idx; state.figA = acc; state.figD = st.d; state.figP = st.pose || "sit";
     $("line").textContent = st.text; $("cueLbl").textContent = st.label || "";
     say(st.text);
     if((m.chime || st.chime) && state.sChime && !first){ try{ playChime(state.ctx, parseInt($("vol").value,10)/100); }catch(e){} }
@@ -988,6 +1054,7 @@ function frame(){
       if(ck !== state.cueKey && !window.speechSynthesis.speaking){ state.cueKey = ck; state.cueN++; say(txt); }
     }
   }
+  if(m.fig && state.scriptI >= 0) drawFig(el - state.figA, state.figD, state.figP);
   $("orb").style.transform = "translateX("+(p*room)+"px) scale("+sc+")";
   state.raf = requestAnimationFrame(frame);
 }
