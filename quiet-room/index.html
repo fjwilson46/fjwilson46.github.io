@@ -818,11 +818,12 @@ function startSound(m){
   var ng = ctx.createGain(); ng.gain.value = m.noise*0.35;
   n.connect(lp); lp.connect(ng); ng.connect(L.hum); n.start();
 
-  // rain: bright hiss with the harsh top and rumble taken off
-  var rn = noiseSource(ctx,"white"), hp = ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=900;
-  var rl = ctx.createBiquadFilter(); rl.type="lowpass"; rl.frequency.value=6500;
-  var rg = ctx.createGain(); rg.gain.value = 0.38;
-  rn.connect(hp); hp.connect(rl); rl.connect(rg); rg.connect(L.rain); rn.start();
+  // rain: soft patter. Pink noise, the sharp top rolled off in two steps, rumble taken off
+  var rn = noiseSource(ctx,"pink"), hp = ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=350;
+  var rl = ctx.createBiquadFilter(); rl.type="lowpass"; rl.frequency.value=3400; rl.Q.value=0.5;
+  var rl2 = ctx.createBiquadFilter(); rl2.type="lowpass"; rl2.frequency.value=3400; rl2.Q.value=0.5;
+  var rg = ctx.createGain(); rg.gain.value = 0.6;
+  rn.connect(hp); hp.connect(rl); rl.connect(rl2); rl2.connect(rg); rg.connect(L.rain); rn.start();
 
   // ocean: low rolling noise that swells about every 11 seconds
   var on = noiseSource(ctx,"brown"), ol = ctx.createBiquadFilter(); ol.type="lowpass"; ol.frequency.value=750;
