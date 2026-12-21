@@ -263,21 +263,20 @@
   <p class="greet" id="greet">Hello.</p>
   <p class="whisper" id="whisper"></p>
   <p class="lead">What would feel good right now?</p>
-  <div class="tiles"><button class="tile wide" id="breatheOpen"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/></svg><b>Breathe</b><span>Box breathing: in, hold, out, hold</span></button></div>
-  <button class="card" data-mode="night"><span class="cap"><b>Night</b><span>Ease into sleep</span></span><em>5 min</em></button>
-  <button class="card" data-mode="moment"><span class="cap"><b>Hard moment</b><span>For when everything feels loud</span></span><em>3 min</em></button>
-  <button class="card" data-mode="reset"><span class="cap"><b>Midday reset</b><span>A short breath in your day</span></span><em>3 min</em></button>
-  <button class="card" data-mode="tight"><span class="cap"><b>Room to breathe</b><span>Make the space feel bigger</span></span><em>2 min</em></button>
-  <p class="lead">More to come back to</p>
-  <button class="card" data-mode="rainy"><span class="cap"><b>Rain on the roof</b><span>Let the day wash off</span></span><em>5 min</em></button>
-  <button class="card" data-mode="tide"><span class="cap"><b>Slow tide</b><span>Long waves, slow breath</span></span><em>5 min</em></button>
-  <button class="card" data-mode="air"><span class="cap"><b>Open air</b><span>Fresh air for a tired mind</span></span><em>3 min</em></button>
-  <p class="lead">Guided pauses</p>
-  <button class="card" data-mode="tense"><span class="cap"><b>Tense and Let Go</b><span>Squeeze, then let go</span></span><em>4 min</em></button>
-  <button class="card" data-mode="stretch"><span class="cap"><b>Gentle Stretch</b><span>Seated, slow and easy</span></span><em>4 min</em></button>
-  <button class="card" data-mode="place"><span class="cap"><b>Calm Place</b><span>Picture somewhere quiet</span></span><em>3 min</em></button>
-  <button class="card" data-mode="scan"><span class="cap"><b>Body Scan</b><span>Notice, then soften</span></span><em>4 min</em></button>
-  <button class="card" data-mode="snack"><span class="cap"><b>Slow Snack</b><span>A calm little pause</span></span><em>4 min</em></button>
+  <p class="lead">Ready to go</p>
+  <div class="tiles">
+    <button class="tile preset" data-preset="quick"><b>Quick calm</b><span>Room to Breathe, 2 min</span></button>
+    <button class="tile preset" data-preset="stretchbreathe"><b>Stretch and breathe</b><span>Stretch, then Box Breathing</span></button>
+    <button class="tile preset" data-preset="bed"><b>Wind down for bed</b><span>Tense, Body Scan, Night</span></button>
+    <button class="tile preset" data-preset="midday"><b>Midday reset</b><span>Reset, then Open air</span></button>
+  </div>
+  <p class="lead">Or pick a kind of pause</p>
+  <div class="tiles">
+    <button class="tile cat" data-cat="breathe"><svg viewBox="0 0 24 24"><path d="M3 9h10.5a2.5 2.5 0 1 0-2.4-3.1"/><path d="M3 14h14.5a2.5 2.5 0 1 1-2.4 3.1"/></svg><b>Breathe</b><span>Slow your breath</span></button>
+    <button class="tile cat" data-cat="move"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 8v6M6 10l6-2 6 2M9 21l3-7 3 7"/></svg><b>Move</b><span>Stretch and let go</span></button>
+    <button class="tile cat" data-cat="unwind"><svg viewBox="0 0 24 24"><path d="M7 14.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.6 1.6 3.4 3.4 0 0 1-.6 6.4"/><path d="M8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></svg><b>Unwind</b><span>Soften the day</span></button>
+    <button class="tile cat" data-cat="sleep"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><b>Sleep</b><span>Ease into rest</span></button>
+  </div>
   <div class="tiles">
     <button class="tile" id="routineOpen"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.8 1.8M5 4.5L3 6.5M19 4.5l2 2"/></svg><b>My routine</b><span>Gentle reminders</span></button>
     <button class="tile" id="monthOpen"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="9" cy="14.5" r="1" fill="currentColor"/><circle cx="13" cy="14.5" r="1" fill="currentColor"/></svg><b>My month</b><span>Your quiet moments</span></button>
@@ -286,6 +285,43 @@
   <button class="quiet" id="installOpen">Keep Quiet Room on your phone</button>
   <button class="quiet" id="welcomeReplay">Replay the welcome</button>
   <p class="note">Private: nothing leaves your phone and nothing is collected. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy details</a></p>
+</section>
+
+<section id="catBreathe" class="screen">
+  <h1>Breathe</h1>
+  <p class="lead">Slow your breath, slow your mind.</p>
+  <button class="card" data-mode="box"><span class="cap"><b>Box Breathing</b><span>In, hold, out, hold</span></span><em>2 min</em></button>
+  <button class="card" data-mode="tight"><span class="cap"><b>Room to breathe</b><span>Make the space feel bigger</span></span><em>2 min</em></button>
+  <button class="card" data-mode="air"><span class="cap"><b>Open air</b><span>Fresh air for a tired mind</span></span><em>3 min</em></button>
+  <button class="card" data-mode="moment"><span class="cap"><b>Hard moment</b><span>For when everything feels loud</span></span><em>3 min</em></button>
+  <button class="quiet" data-catback="1">Back</button>
+</section>
+
+<section id="catMove" class="screen">
+  <h1>Move</h1>
+  <p class="lead">Easy, seated, and at your own pace.</p>
+  <button class="card" data-mode="stretch"><span class="cap"><b>Gentle Stretch</b><span>Seated, slow and easy</span></span><em>4 min</em></button>
+  <button class="card" data-mode="tense"><span class="cap"><b>Tense and Let Go</b><span>Squeeze, then let go</span></span><em>4 min</em></button>
+  <button class="quiet" data-catback="1">Back</button>
+</section>
+
+<section id="catUnwind" class="screen">
+  <h1>Unwind</h1>
+  <p class="lead">Set the day down a little.</p>
+  <button class="card" data-mode="reset"><span class="cap"><b>Midday reset</b><span>A short breath in your day</span></span><em>3 min</em></button>
+  <button class="card" data-mode="place"><span class="cap"><b>Calm Place</b><span>Picture somewhere quiet</span></span><em>3 min</em></button>
+  <button class="card" data-mode="snack"><span class="cap"><b>Slow Snack</b><span>A calm little pause</span></span><em>4 min</em></button>
+  <button class="card" data-mode="tide"><span class="cap"><b>Slow tide</b><span>Long waves, slow breath</span></span><em>5 min</em></button>
+  <button class="card" data-mode="rainy"><span class="cap"><b>Rain on the roof</b><span>Let the day wash off</span></span><em>5 min</em></button>
+  <button class="quiet" data-catback="1">Back</button>
+</section>
+
+<section id="catSleep" class="screen">
+  <h1>Sleep</h1>
+  <p class="lead">Ease into rest.</p>
+  <button class="card" data-mode="night"><span class="cap"><b>Night</b><span>Ease into sleep</span></span><em>5 min</em></button>
+  <button class="card" data-mode="scan"><span class="cap"><b>Body Scan</b><span>Notice, then soften</span></span><em>4 min</em></button>
+  <button class="quiet" data-catback="1">Back</button>
 </section>
 
 <section id="welcome" class="screen">
@@ -339,8 +375,8 @@
 </section>
 
 <section id="flow" class="screen">
-  <h1>Build your own flow</h1>
-  <p>Chain up to three sessions into one. A soft chime can play between steps, so you do not need to touch your phone.</p>
+  <h1 id="fTitle">Build your own flow</h1>
+  <p id="fIntro">Chain up to three sessions into one. Pick one from each kind of pause, or any you like. A soft chime can play between steps, so you do not need to touch your phone.</p>
   <div class="mix">
     <div id="fSteps"></div>
     <p id="fSum" aria-live="polite"></p>
@@ -537,7 +573,7 @@ function setBg(file){
   on.style.backgroundImage = "url("+file+")"; on.classList.add("on"); off.classList.remove("on");
 }
 function show(id){
-  ["home","welcome","prep","play","done","install","routine","month","flow"].forEach(function(s){$(s).classList.toggle("on", s===id);});
+  ["home","welcome","prep","play","done","install","routine","month","flow","catBreathe","catMove","catUnwind","catSleep"].forEach(function(s){$(s).classList.toggle("on", s===id);});
   setBg((id==="prep"||id==="play") && state.mode ? MODES[state.mode].bg : (id==="done" ? "bg-done.webp" : "bg-home.webp"));
   if(id==="home") setGreet();
   document.documentElement.setAttribute("data-screen", id);
@@ -552,6 +588,7 @@ function setGreet(){
   $("whisper").textContent = h>=5 && h<12 ? "A slow start is still a start." : h>=12 && h<17 ? "A small pause can change the next hour." : h>=17 && h<21 ? "You can set the day down now." : "The day is done. Rest is allowed.";
 }
 var CARDICON = {
+  box:    '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/></svg>',
   night:  '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   moment: '<svg viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19c3-5 6-8 10-10"/></svg>',
   reset:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
@@ -1163,6 +1200,7 @@ function testTone(){
 document.querySelectorAll("[data-mode]").forEach(function(b){
   b.addEventListener("click",function(){
     state.mode = b.getAttribute("data-mode"); state.flow = null;
+    state.from = (document.querySelector(".screen.on")||{}).id || "home";
     var m = MODES[state.mode];
     applyDefaults(state.mode); musicProbe(state.mode);
     openPrep();
@@ -1177,11 +1215,8 @@ function openPrep(){
   renderMix();
   show("prep");
 }
-$("breatheOpen").addEventListener("click", function(){
-  state.mode = "box"; state.flow = null; applyDefaults("box"); musicProbe("box"); openPrep();
-});
 document.querySelectorAll("#lens button").forEach(function(b){ b.addEventListener("click",function(){ setLen(parseInt(b.getAttribute("data-min"),10)); }); });
-$("backBtn").addEventListener("click",function(){stopTest(); show("home");});
+$("backBtn").addEventListener("click",function(){stopTest(); show(state.from && state.from.indexOf("cat") === 0 ? state.from : "home");});
 $("testBtn").addEventListener("click",function(){ if(!AC){alert("This browser cannot play the sound.");return;} testTone(); });
 $("startBtn").addEventListener("click",function(){ if(!AC){alert("This browser cannot play the sound.");return;} begin(); });
 $("stopBtn").addEventListener("click",function(){finish(false);});
@@ -1200,15 +1235,19 @@ document.querySelectorAll("#feelBtns button").forEach(function(b){
 
 /* ---------- build your own flow: up to three sessions in a row, saved on this phone only ---------- */
 var FLOWDEF = {steps:["reset","tight",""], chime:true};
-var flowCfg = JSON.parse(JSON.stringify(FLOWDEF));
-try{
-  var fsv = JSON.parse(localStorage.getItem("qr_flow")||"null");
-  if(fsv && Array.isArray(fsv.steps)){
-    var fst = [0,1,2].map(function(i){ var v = fsv.steps[i]; return MODES[v] ? v : ""; });
-    if(!fst[0]) fst[0] = "reset";
-    flowCfg = {steps:fst, chime: fsv.chime !== false};
-  }
-}catch(e){}
+function readFlow(){
+  var cfg = JSON.parse(JSON.stringify(FLOWDEF));
+  try{
+    var fsv = JSON.parse(localStorage.getItem("qr_flow")||"null");
+    if(fsv && Array.isArray(fsv.steps)){
+      var fst = [0,1,2].map(function(i){ var v = fsv.steps[i]; return MODES[v] ? v : ""; });
+      if(!fst[0]) fst[0] = "reset";
+      cfg = {steps:fst, chime: fsv.chime !== false};
+    }
+  }catch(e){}
+  return cfg;
+}
+var flowCfg = readFlow();
 function saveFlow(){ try{ localStorage.setItem("qr_flow", JSON.stringify(flowCfg)); }catch(e){} }
 function flowSum(){
   var tot = 0, n = 0;
@@ -1222,7 +1261,11 @@ function renderFlow(){
     var lab = document.createElement("label"); lab.setAttribute("for","fs"+i); lab.textContent = i === 2 ? "Step 3 (optional)" : (i === 1 ? "Step 2 (optional)" : "Step 1");
     var sel = document.createElement("select"); sel.id = "fs"+i;
     if(i > 0){ var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "None"; sel.appendChild(o0); }
-    MODE_ORDER.forEach(function(k){ var o = document.createElement("option"); o.value = k; o.textContent = MODES[k].label + " (" + Math.round(MODES[k].secs/60) + " min)"; sel.appendChild(o); });
+    CATS.forEach(function(c){
+      var og = document.createElement("optgroup"); og.label = c.name;
+      c.modes.forEach(function(k){ var o = document.createElement("option"); o.value = k; o.textContent = MODES[k].label + " (" + Math.round(MODES[k].secs/60) + " min)"; og.appendChild(o); });
+      sel.appendChild(og);
+    });
     sel.value = flowCfg.steps[i] || "";
     sel.addEventListener("change", function(){
       flowCfg.steps[i] = sel.value;
@@ -1237,7 +1280,40 @@ function renderFlow(){
   $("flowMsg").textContent = "";
   flowSum();
 }
-$("flowOpen").addEventListener("click", function(){ renderFlow(); show("flow"); });
+var CATS = [
+  {id:"breathe", name:"Breathe", scr:"catBreathe", modes:["box","tight","air","moment"]},
+  {id:"move",    name:"Move",    scr:"catMove",    modes:["stretch","tense"]},
+  {id:"unwind",  name:"Unwind",  scr:"catUnwind",  modes:["reset","place","snack","tide","rainy"]},
+  {id:"sleep",   name:"Sleep",   scr:"catSleep",   modes:["night","scan"]}
+];
+var PRESETS = {
+  quick:{name:"Quick calm", steps:["tight"]},
+  stretchbreathe:{name:"Stretch and breathe", steps:["stretch","box"]},
+  bed:{name:"Wind down for bed", steps:["tense","scan","night"]},
+  midday:{name:"Midday reset", steps:["reset","air"]}
+};
+function openFlowScreen(title, intro){
+  $("fTitle").textContent = title; $("fIntro").textContent = intro; renderFlow(); show("flow");
+}
+$("flowOpen").addEventListener("click", function(){
+  flowCfg = readFlow();
+  openFlowScreen("Build your own flow", "Chain up to three sessions into one. Pick one from each kind of pause, or any you like. A soft chime can play between steps, so you do not need to touch your phone.");
+});
+document.querySelectorAll("[data-cat]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var c = CATS.filter(function(x){ return x.id === b.getAttribute("data-cat"); })[0];
+    if(c) show(c.scr);
+  });
+});
+document.querySelectorAll("[data-catback]").forEach(function(b){ b.addEventListener("click", function(){ show("home"); }); });
+document.querySelectorAll("[data-preset]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var p = PRESETS[b.getAttribute("data-preset")]; if(!p) return;
+    var st = p.steps.slice(); while(st.length < 3) st.push("");
+    flowCfg = {steps:st, chime:true};
+    openFlowScreen(p.name, "Ready to go. Put your headphones on, keep the volume low, and tap Begin. You can change any step first if you like.");
+  });
+});
 $("fBack").addEventListener("click", function(){ show("home"); });
 $("fChime").addEventListener("change", function(){ flowCfg.chime = $("fChime").checked; saveFlow(); });
 $("fSpeak").addEventListener("change", function(){ setSpeak($("fSpeak").checked); });
