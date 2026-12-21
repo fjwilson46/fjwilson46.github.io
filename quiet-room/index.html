@@ -244,6 +244,9 @@
   .stage.figmode .fig{display:block}
   .stage.figmode .orb{display:none}
   #play.scripted .stage.figmode{height:200px;flex:none}
+  .stage.boxmode{height:190px;flex:none}
+  #play.flow .stage,#play.flow.scripted .stage,#play.flow.scripted .stage.figmode,#play.flow .stage.boxmode{height:200px;flex:none}
+  @media (max-height:700px){#play.scripted .stage.figmode{height:180px}.stage.boxmode{height:170px}#play.flow .stage,#play.flow.scripted .stage,#play.flow.scripted .stage.figmode,#play.flow .stage.boxmode{height:180px}}
   .fig .fs{stroke:var(--glow)} .fig .ff{fill:var(--glow)} .fig .ks{stroke:#b5835f} .fig .kf{fill:#b5835f}
   .fig .hl{fill:#ffc48c;opacity:0;pointer-events:none} .fig line.hl{stroke:#ffc48c;fill:none;stroke-linecap:round}
   .fig .pn{fill:#4a5a78} .fig .hr{fill:#2a1f18} .fig .ch{fill:none;stroke:rgba(243,239,232,.22);stroke-width:4;stroke-linecap:round}
@@ -971,7 +974,7 @@ function startStep(){
   state.stopping = false; state.cueKey = ""; state.cueN = 0; state.scriptI = -1;
   show("play");
   $("line").textContent = m.line; $("cueLbl").textContent = ""; $("holdLbl").textContent = "";
-  $("playSafe").textContent = m.safe || ""; $("play").classList.toggle("scripted", !!m.script);
+  $("playSafe").textContent = m.safe || ""; $("play").classList.toggle("scripted", !!m.script); $("play").classList.toggle("flow", !!fl);
   var sl = $("stepLbl");
   if(fl){ sl.textContent = "Step " + (fl.idx+1) + " of " + fl.steps.length + ": " + m.label; sl.style.display = "block"; }
   else { sl.textContent = ""; sl.style.display = "none"; }
