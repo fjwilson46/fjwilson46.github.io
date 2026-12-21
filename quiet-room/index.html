@@ -217,6 +217,30 @@
   #flowMsg{min-height:22px;color:var(--glow);font-size:18px}
   #done .note{font-size:16px}
   .feelbox .chips{margin:6px 0 4px}
+
+  /* build 3 (Dec 20): box breathing, guided pauses */
+  .tiles{grid-template-columns:1fr 1fr;gap:13px}
+  button.tile.wide{grid-column:1/-1}
+  button.tile{padding:12px 8px;min-height:100px}
+  button.tile.wide{min-height:84px}
+  .cue{text-align:center;font-size:24px;color:var(--glow);margin:0;font-weight:600}
+  .cue:empty{display:none}
+  #holdLbl{font-size:36px;font-variant-numeric:tabular-nums}
+  #play.scripted .stage{height:150px}
+  .pin{flex:none;display:flex;flex-direction:column;gap:8px;margin:0 -20px;padding:22px 20px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(18,24,36,0),rgba(18,24,36,.94) 30%)}
+  .pin .stop{min-height:64px;font-size:26px}
+  .pin .note{margin:0;text-align:center}
+  #play.on{height:calc(100vh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:0}
+  .pbody{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:21px;padding-bottom:12px}
+  #play.scripted .breath:empty{display:none}
+  .safe:empty{display:none}
+  .boxsq{display:none;position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--glow) 50%,transparent);border-radius:16px;
+         box-shadow:0 0 30px color-mix(in srgb,var(--glow) 28%,transparent),inset 0 0 28px color-mix(in srgb,var(--glow) 14%,transparent)}
+  .boxsq i{position:absolute;width:22px;height:22px;border-radius:50%;left:-11px;top:135px;
+         background:radial-gradient(circle at 35% 30%,#fff3ec,var(--glow) 60%);box-shadow:0 0 22px 7px color-mix(in srgb,var(--glow) 55%,transparent)}
+  .stage.boxmode .boxsq{display:block}
+  .stage.boxmode .orb{display:none}
+  .bq{min-height:48px}
 </style>
 </head>
 <body>
@@ -229,6 +253,7 @@
   <p class="greet" id="greet">Hello.</p>
   <p class="whisper" id="whisper"></p>
   <p class="lead">What would feel good right now?</p>
+  <div class="tiles"><button class="tile wide" id="breatheOpen"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/></svg><b>Breathe</b><span>Box breathing: in, hold, out, hold</span></button></div>
   <button class="card" data-mode="night"><span class="cap"><b>Night</b><span>Ease into sleep</span></span><em>5 min</em></button>
   <button class="card" data-mode="moment"><span class="cap"><b>Hard moment</b><span>For when everything feels loud</span></span><em>3 min</em></button>
   <button class="card" data-mode="reset"><span class="cap"><b>Midday reset</b><span>A short breath in your day</span></span><em>3 min</em></button>
@@ -237,6 +262,12 @@
   <button class="card" data-mode="rainy"><span class="cap"><b>Rain on the roof</b><span>Let the day wash off</span></span><em>5 min</em></button>
   <button class="card" data-mode="tide"><span class="cap"><b>Slow tide</b><span>Long waves, slow breath</span></span><em>5 min</em></button>
   <button class="card" data-mode="air"><span class="cap"><b>Open air</b><span>Fresh air for a tired mind</span></span><em>3 min</em></button>
+  <p class="lead">Guided pauses</p>
+  <button class="card" data-mode="tense"><span class="cap"><b>Tense and Let Go</b><span>Squeeze, then let go</span></span><em>4 min</em></button>
+  <button class="card" data-mode="stretch"><span class="cap"><b>Gentle Stretch</b><span>Seated, slow and easy</span></span><em>4 min</em></button>
+  <button class="card" data-mode="place"><span class="cap"><b>Calm Place</b><span>Picture somewhere quiet</span></span><em>3 min</em></button>
+  <button class="card" data-mode="scan"><span class="cap"><b>Body Scan</b><span>Notice, then soften</span></span><em>4 min</em></button>
+  <button class="card" data-mode="snack"><span class="cap"><b>Slow Snack</b><span>A calm little pause</span></span><em>4 min</em></button>
   <div class="tiles">
     <button class="tile" id="routineOpen"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.8 1.8M5 4.5L3 6.5M19 4.5l2 2"/></svg><b>My routine</b><span>Gentle reminders</span></button>
     <button class="tile" id="monthOpen"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="9" cy="14.5" r="1" fill="currentColor"/><circle cx="13" cy="14.5" r="1" fill="currentColor"/></svg><b>My month</b><span>Your quiet moments</span></button>
@@ -260,24 +291,29 @@
 <section id="prep" class="screen">
   <div class="hero" id="prepHero"><div class="herotext"><h1 id="prepTitle"></h1><p id="prepSub"></p></div></div>
   <p><b>Headphones on, please.</b> The sound drifts from one ear to the other, so it works best with both ears covered. Start with the volume low.</p>
-  <div class="mix"><h2>How long do you want?</h2><div class="lens" id="lens"><button data-min="2" aria-pressed="false">2 min</button><button data-min="3" aria-pressed="false">3 min</button><button data-min="5" aria-pressed="false">5 min</button><button data-min="10" aria-pressed="false">10 min</button></div></div>
+  <div class="mix" id="lenBox"><h2>How long do you want?</h2><div class="lens" id="lens"><button data-min="2" aria-pressed="false">2 min</button><button data-min="3" aria-pressed="false">3 min</button><button data-min="5" aria-pressed="false">5 min</button><button data-min="10" aria-pressed="false">10 min</button></div></div>
   <div class="mix" id="mixPrep"></div>
   <button class="quiet" id="testBtn">Test the sound: left, then right</button>
+  <p class="note safe" id="prepSafe"></p>
   <button class="go" id="startBtn">Begin</button>
   <button class="quiet" id="backBtn">Back</button>
   <p class="note">Do not use headphones where you need to hear traffic, alarms or announcements. Be gentle with yourself. Stop any time if you feel dizzy, overwhelmed, or your thoughts speed up instead of slowing down.</p>
 </section>
 
 <section id="play" class="screen">
-  <div class="stage" id="stage" aria-hidden="true"><div class="orb" id="orb"></div></div>
+  <div class="pbody">
+  <div class="stage" id="stage" aria-hidden="true"><div class="orb" id="orb"></div><div class="boxsq" id="boxsq"><i id="boxdot"></i></div></div>
   <p class="steplbl" id="stepLbl" role="status" aria-live="polite"></p>
   <div class="time" id="time" aria-live="off">0:00</div>
-  <div class="line" id="line"></div>
-  <div class="breath" id="breath" role="status" aria-live="polite"></div>
   <label for="vol">Volume</label>
   <input type="range" id="vol" min="0" max="100" value="25">
   <details><summary>Change the sounds</summary><div class="mix" id="mixPlay"></div></details>
-  <button class="stop" id="stopBtn">Stop</button>
+  <div class="line" id="line" role="status" aria-live="polite"></div>
+  <p class="cue" id="cueLbl"></p>
+  <div class="cue" id="holdLbl" aria-hidden="true"></div>
+  <div class="breath" id="breath" role="status" aria-live="polite"></div>
+  </div>
+  <div class="pin"><p class="note safe" id="playSafe"></p><button class="stop" id="stopBtn">Stop</button></div>
 </section>
 
 <section id="done" class="screen">
@@ -382,15 +418,103 @@ var MODES = {
            sub:"Fresh air for a tired mind.", notes:[261.6,293.7,329.6,392,440], gap:[3,5.5],
            mix:{hum:30,music:25,rain:0,ocean:0,wind:70}, breath:[4,5], pace:false, bg:"bg-reset.webp", accent:"#c5e0a5",
            line:"Feel the air on your face. Let your eyes rest far away. Take your time."}
+  ,
+  // build 3 (Dec 20): box breathing and guided pauses. Names, wording, sounds and pictures are guesses, CHECK with Fred.
+  box:    {label:"Box Breathing", secs:120, rate:0.05, freqs:[110,164.8,220], noise:0.30, cutoff:450, box:true,
+           sub:"In, hold, out, hold. Follow the glow around the square.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
+           mix:{hum:55,music:20,rain:0,ocean:0,wind:20}, breath:[4,4], hold:[4,4], pace:true, bg:"bg-sky.webp", accent:"#b9d3f0",
+           line:"Follow the glow around the square. In, hold, out, hold. Breathe normally any time.",
+           safe:"Holding your breath can feel uncomfortable. If it does, pick shorter counts or just breathe normally. Stop any time. Quiet Room is for relaxation, not medical care."},
+  tense:  {label:"Tense and Let Go", rate:0.05, freqs:[110,164.8,220], noise:0.35, cutoff:450, chime:false,
+           sub:"Squeeze each part gently, then let it go.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
+           mix:{hum:55,music:25,rain:0,ocean:0,wind:15}, breath:[4,6], pace:false, bg:"bg-night.webp", accent:"#e8b9a0",
+           safe:"Squeeze softly, never hard. Skip any part that is sore. Stop any time. Quiet Room is for relaxation, not medical care.",
+           script:[
+             {d:20,text:"Get comfortable. We will gently squeeze one part of the body at a time, then let it go. Squeeze softly, never hard. Skip any part that is sore. Stop any time."},
+             {d:6,label:"Squeeze",count:1,text:"Feet. Curl your toes and press them down gently."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your feet rest."},
+             {d:6,label:"Squeeze",count:1,text:"Lower legs. Tighten them gently."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your legs be heavy."},
+             {d:6,label:"Squeeze",count:1,text:"Thighs. Press your knees together softly."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your legs fall apart and rest."},
+             {d:6,label:"Squeeze",count:1,text:"Belly. Pull it in a little."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your belly be soft."},
+             {d:6,label:"Squeeze",count:1,text:"Hands. Make soft fists."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your fingers open."},
+             {d:6,label:"Squeeze",count:1,text:"Arms. Press your elbows in toward your sides."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your arms rest."},
+             {d:6,label:"Squeeze",count:1,text:"Shoulders. Lift them toward your ears."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your shoulders drop."},
+             {d:6,label:"Squeeze",count:1,text:"Face. Scrunch your face softly."},
+             {d:16,label:"Let go",chime:1,text:"Let go. Let your jaw and eyes soften."},
+             {d:30,text:"Now notice your whole body, resting. Take one slow breath in, and one slow breath out. When you are ready, wiggle your fingers and toes, and open your eyes."}
+           ]},
+  stretch:{label:"Gentle Stretch", rate:0.07, freqs:[146.8,220,293.7], noise:0.30, cutoff:700, chime:true,
+           sub:"Six easy moves, seated. A chime says when to move on.", notes:[261.6,293.7,329.6,392,440], gap:[3.5,6],
+           mix:{hum:40,music:30,rain:0,ocean:0,wind:25}, breath:[4,5], pace:false, bg:"bg-reset.webp", accent:"#f4dd9a",
+           safe:"Go only as far as feels easy. Skip any move. Stop if anything hurts. Stop any time. Quiet Room is for relaxation, not medical care.",
+           script:[
+             {d:20,text:"Sit tall in a chair with your feet flat on the floor. Move slowly, and only as far as feels easy. Skip any move. Stop if anything hurts."},
+             {d:30,label:"Neck",count:1,text:"Neck. Let your right ear drop toward your right shoulder. Breathe slowly. Halfway through, lift up and let your left ear drop to the left."},
+             {d:30,label:"Shoulders",count:1,text:"Shoulders. Lift them up toward your ears, then roll them back and down. Keep it slow."},
+             {d:30,label:"Wrists",count:1,text:"Wrists and hands. Hold your arms out in front of you. Make slow circles with your wrists, then open and close your hands."},
+             {d:30,label:"Upper back",count:1,text:"Upper back. Cross your arms and give yourself a hug. Let your head and back round forward a little."},
+             {d:30,label:"Side reach, right",count:1,text:"Side reach. Lift your right arm up and lean gently to the left. Keep both hips on the chair."},
+             {d:30,label:"Side reach, left",count:1,text:"Other side. Lift your left arm up and lean gently to the right. Keep both hips on the chair."},
+             {d:20,text:"Sit tall again and let your arms rest. Take one slow breath. Notice how you feel, whatever it is."}
+           ]},
+  place:  {label:"Calm Place", rate:0.05, freqs:[98,146.8,196], noise:0.35, cutoff:480,
+           sub:"Picture somewhere quiet, one sense at a time.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
+           mix:{hum:40,music:20,rain:0,ocean:35,wind:20}, breath:[4,6], pace:false, bg:"bg-moment.webp", accent:"#a9dcc0",
+           safe:"Stop any time. If a picture feels unwelcome, open your eyes and look around the room. Quiet Room is for relaxation, not medical care.",
+           script:[
+             {d:25,text:"Close your eyes if you like, or look softly at one spot. Think of a quiet place you like, or make one up. A porch, a shore, a quiet room. It is yours."},
+             {d:30,label:"See",text:"Look around your place. What do you see? Notice the light, the colors, anything that moves slowly."},
+             {d:30,label:"Hear",text:"Now listen. What sounds are there? Maybe wind, water, or a soft hush. Let them come to you."},
+             {d:30,label:"Feel",text:"Feel the air on your skin. Feel what you are sitting or standing on. Let your body be held there."},
+             {d:25,label:"Smell",text:"Is there a smell here? Fresh air, warm wood, rain, something sweet. Take it in slowly."},
+             {d:40,label:"Breathe",text:"Breathe in the whole place. In slowly, and out slowly. Stay as long as you like."},
+             {d:25,text:"Slowly bring your attention back to the room. You can return to this place any time. Take one more slow breath, and open your eyes."}
+           ]},
+  scan:   {label:"Body Scan", rate:0.05, freqs:[110,164.8,220], noise:0.35, cutoff:420,
+           sub:"Notice each part, then let it soften.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
+           mix:{hum:70,music:25,rain:0,ocean:15,wind:0}, breath:[4,7], pace:false, bg:"bg-night.webp", accent:"#f2c98f",
+           safe:"Nothing to fix and nothing to get right. Skip any part. Stop any time. Quiet Room is for relaxation, not medical care.",
+           script:[
+             {d:25,text:"Get comfortable. We will move attention slowly down the body, from head to feet. Just notice, then let each part soften. There is nothing to fix. Skip any part. Stop any time."},
+             {d:28,label:"Head and face",text:"Head and face. Notice your forehead, your eyes, and your jaw. Let them soften."},
+             {d:28,label:"Neck and shoulders",text:"Neck and shoulders. Notice them. Let them soften and settle."},
+             {d:28,label:"Arms and hands",text:"Arms and hands. Notice them, all the way to your fingertips. Let them soften."},
+             {d:28,label:"Chest and back",text:"Chest and back. Notice your breath moving there. There is no need to change it."},
+             {d:28,label:"Belly",text:"Belly. Notice it rise and fall. Let it be soft."},
+             {d:28,label:"Hips and legs",text:"Hips and legs. Notice them, down to your knees. Let them soften."},
+             {d:28,label:"Feet",text:"Feet. Notice your ankles, your feet, and your toes. Let them rest."},
+             {d:25,text:"Notice your whole body, resting. Take one slow breath. When you are ready, move your fingers and toes, and open your eyes."}
+           ]},
+  snack:  {label:"Slow Snack", rate:0.05, freqs:[130.8,196,261.6], noise:0.30, cutoff:520,
+           sub:"A calm little pause with something small.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
+           mix:{hum:45,music:30,rain:20,ocean:0,wind:0}, breath:[4,6], pace:false, bg:"bg-sky.webp", accent:"#f2b8a2",
+           safe:"This is only a pause. What you have, and how much, is up to you. Skip the food if you are not eating now. Stop any time. Quiet Room is for relaxation, not medical care.",
+           script:[
+             {d:30,text:"Pick something small that you like, or a warm drink. Have as much or as little as you want. If you are not eating now, just hold a cup and pretend. Stop any time."},
+             {d:25,label:"Look",text:"Take one slow breath. Look at it. Notice the color and the shape."},
+             {d:25,label:"Smell",text:"Bring it close. Notice the smell. Take your time."},
+             {d:30,label:"First bite",text:"Take the first bite or sip, very slowly. Let it rest in your mouth."},
+             {d:40,label:"Slowly",text:"Chew slowly. Notice the taste and the feel of it. There is no hurry."},
+             {d:25,label:"Pause",text:"Set your fork or cup down. Take one slow breath."},
+             {d:40,label:"Again",text:"When you are ready, take another bite or sip the same way. Go at your own pace."},
+             {d:25,text:"Take one more slow breath. Thank yourself for the pause."}
+           ]}
 };
-var MODE_ORDER = ["night","moment","reset","tight","rainy","tide","air"];
+Object.keys(MODES).forEach(function(k){ var m = MODES[k]; if(m.script){ m.secs = m.script.reduce(function(a,x){ return a + x.d; }, 0); m.line = m.script[0].text; } });
+var MODE_ORDER = ["night","moment","reset","tight","rainy","tide","air","box","tense","stretch","place","scan","snack"];
 var FADE_IN = 3, FADE_OUT = 8;
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var AC = window.AudioContext || window.webkitAudioContext;
 var CAN_SPEAK = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
 var state = {mode:null, ctx:null, master:null, startT:0, timer:null, raf:null, stopping:false, lock:null,
              mix:{hum:70,music:40,rain:0,ocean:0,wind:0,nwhite:0,npink:0,nbrown:0}, pace:false, keep:false, secs:180, layers:null, noteTimer:null,
-             flow:null, move:true, speed:1, lfo:null, depth:null, speak:false, advT:null, oldCtx:null, cueKey:"", cueN:0, feelModes:[]};
+             flow:null, move:true, speed:1, lfo:null, depth:null, speak:false, advT:null, oldCtx:null, cueKey:"", cueN:0, feelModes:[], scriptI:-1, sChime:true};
 
 function $(id){return document.getElementById(id);}
 var bgNow = null, bgFlip = false;
@@ -408,7 +532,7 @@ function show(id){
   if(id==="home") setGreet();
   document.documentElement.setAttribute("data-screen", id);
   document.documentElement.style.setProperty("--glow", (id==="prep"||id==="play") && state.mode ? MODES[state.mode].accent : "#f2b8a2");
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); document.body.scrollTop = 0; document.documentElement.scrollTop = 0;
   try{ var hd = $(id).querySelector("h1,h2"); if(hd){ hd.setAttribute("tabindex","-1"); hd.focus({preventScroll:true}); } }catch(e){}
 }
 function setGreet(){
@@ -423,9 +547,14 @@ var CARDICON = {
   reset:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
   tight:  '<svg viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 4v3M5.5 7.5l1.7 1.7M18.5 7.5l-1.7 1.7"/></svg>'
 };
-var CARDACC = {night:"#f2c98f", moment:"#a9dcc0", reset:"#f4dd9a", tight:"#f2b8a2", rainy:"#9fc7e8", tide:"#8fd3d0", air:"#c5e0a5"};
+var CARDACC = {night:"#f2c98f", moment:"#a9dcc0", reset:"#f4dd9a", tight:"#f2b8a2", rainy:"#9fc7e8", tide:"#8fd3d0", air:"#c5e0a5", box:"#b9d3f0", tense:"#e8b9a0", stretch:"#f4dd9a", place:"#a9dcc0", scan:"#f2c98f", snack:"#f2b8a2"};
 CARDICON.rainy = '<svg viewBox="0 0 24 24"><path d="M7 14.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.6 1.6 3.4 3.4 0 0 1-.6 6.4"/><path d="M8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></svg>';
 CARDICON.tide = '<svg viewBox="0 0 24 24"><path d="M2.5 9c2.2 0 2.2 2 4.5 2s2.3-2 4.5-2 2.3 2 4.5 2 2.3-2 4.5-2"/><path d="M2.5 15c2.2 0 2.2 2 4.5 2s2.3-2 4.5-2 2.3 2 4.5 2 2.3-2 4.5-2"/></svg>';
+CARDICON.tense = '<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M8 12a4 4 0 0 1 8 0"/><path d="M12 12v7"/></svg>';
+CARDICON.stretch = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 8v6M6 10l6-2 6 2M9 21l3-7 3 7"/></svg>';
+CARDICON.place = '<svg viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M5 18v-5l7-5 7 5v5"/><path d="M10 18v-4h4v4"/></svg>';
+CARDICON.scan = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 8v7M8 11h8M10 21l2-6 2 6"/></svg>';
+CARDICON.snack = '<svg viewBox="0 0 24 24"><path d="M5 10h12v3a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2 2 0 0 1 0 4H17M9 4c-1 1 1 2 0 3M13 4c-1 1 1 2 0 3"/></svg>';
 CARDICON.air = '<svg viewBox="0 0 24 24"><path d="M3 9h10.5a2.5 2.5 0 1 0-2.4-3.1"/><path d="M3 14h14.5a2.5 2.5 0 1 1-2.4 3.1"/></svg>';
 var ICONS = {
   hum:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 8.2a5.9 5.9 0 0 0 0 7.6M16.2 8.2a5.9 5.9 0 0 1 0 7.6M4.9 5.6a10 10 0 0 0 0 12.8M19.1 5.6a10 10 0 0 1 0 12.8"/></svg>',
@@ -454,14 +583,14 @@ function favGet(mode){
   return ok ? f : null;
 }
 function favSave(mode){
-  var a = favAll(); a[mode] = {mix:JSON.parse(JSON.stringify(state.mix)), pace:!!state.pace, br:{i:state.br.i,h:state.br.h,o:state.br.o}, secs:state.secs, music:!!state.music};
+  var a = favAll(); a[mode] = {mix:JSON.parse(JSON.stringify(state.mix)), pace:!!state.pace, br:{i:state.br.i,h:state.br.h,o:state.br.o,h2:state.br.h2||0}, secs:state.secs, music:!!state.music};
   try{ localStorage.setItem("qr_fav", JSON.stringify(a)); }catch(e){}
 }
 function favClear(mode){ var a = favAll(); delete a[mode]; try{ localStorage.setItem("qr_fav", JSON.stringify(a)); }catch(e){} }
 function applyDefaults(mode){
   var m = MODES[mode], f = favGet(mode);
-  state.mix = JSON.parse(JSON.stringify(m.mix)); Object.keys(NOISEKEYS).forEach(function(k){ if(typeof state.mix[k] !== "number") state.mix[k] = 0; }); state.pace = m.pace; state.br = {i:m.breath[0], h:0, o:m.breath[1]}; state.keep = false; state.music = false; setLen(m.secs/60);
-  if(f){ state.mix = f.mix; Object.keys(NOISEKEYS).forEach(function(k){ if(typeof state.mix[k] !== "number") state.mix[k] = 0; }); state.pace = f.pace; state.br = f.br; state.music = !!f.music; setLen(f.secs/60); }
+  state.mix = JSON.parse(JSON.stringify(m.mix)); Object.keys(NOISEKEYS).forEach(function(k){ if(typeof state.mix[k] !== "number") state.mix[k] = 0; }); state.pace = m.pace; state.br = {i:m.breath[0], h:m.hold?m.hold[0]:0, o:m.breath[1], h2:m.hold?m.hold[1]:0}; state.keep = false; state.music = false; setLen(m.secs/60);
+  if(f){ state.mix = f.mix; Object.keys(NOISEKEYS).forEach(function(k){ if(typeof state.mix[k] !== "number") state.mix[k] = 0; }); state.pace = f.pace; state.br = f.br; if(typeof state.br.h2 !== "number") state.br.h2 = 0; state.music = !!f.music; setLen(m.script ? m.secs/60 : f.secs/60); }
 }
 function renderMix(){
   ["mixPrep","mixPlay"].forEach(function(id){
@@ -493,21 +622,32 @@ function renderMix(){
       cb.addEventListener("change", function(){ fn(cb.checked); });
       lb.appendChild(sp); lb.appendChild(cb); box.appendChild(lb);
     }
-    sw("Breathing guide (the glow grows and softens with your breath)", "data-pace", state.pace, setPace);
+    if(state.mode && MODES[state.mode].box){
+      var bh = document.createElement("h2"); bh.textContent = "Quick choice: in, hold, out, hold"; box.appendChild(bh);
+      var bc = document.createElement("div"); bc.className = "chips";
+      [[4,"Box of 4"],[3,"Box of 3"],[2,"Box of 2"]].forEach(function(q){
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip bq"; b.setAttribute("data-bq", q[0]); b.textContent = q[1];
+        b.addEventListener("click", function(){ state.br = {i:q[0],h:q[0],o:q[0],h2:q[0]}; syncBreath(); });
+        bc.appendChild(b);
+      });
+      box.appendChild(bc);
+    }
+    var gp = !!(state.mode && MODES[state.mode].script);
+    if(!gp) sw("Breathing guide (the glow grows and softens with your breath)", "data-pace", state.pace, setPace);
     var pc = document.createElement("div"); pc.className = "pace"; pc.id = "paceBox";
-    [["i","Breathe in",2,8],["h","Pause",0,4],["o","Breathe out",2,10]].forEach(function(r){
+    [["i","Breathe in",2,8],["h","Pause",0,4],["o","Breathe out",2,10],["h2","Pause after out",0,4]].forEach(function(r){
       var row = document.createElement("div"); row.className = "prow";
       var nm = document.createElement("span"); nm.textContent = r[1];
       var mi = document.createElement("button"); mi.type = "button"; mi.textContent = "\u2212"; mi.setAttribute("aria-label","Shorter "+r[1]);
       var val = document.createElement("b"); val.setAttribute("data-pv", r[0]);
       var pl = document.createElement("button"); pl.type = "button"; pl.textContent = "+"; pl.setAttribute("aria-label","Longer "+r[1]);
-      function upd(){ document.querySelectorAll("[data-pv=" + r[0] + "]").forEach(function(v){ v.textContent = state.br[r[0]] + " s"; }); }
-      mi.addEventListener("click", function(){ state.br[r[0]] = Math.max(r[2], state.br[r[0]]-1); upd(); });
-      pl.addEventListener("click", function(){ state.br[r[0]] = Math.min(r[3], state.br[r[0]]+1); upd(); });
-      val.textContent = state.br[r[0]] + " s"; row.appendChild(nm); row.appendChild(mi); row.appendChild(val); row.appendChild(pl); pc.appendChild(row);
+      function upd(){ document.querySelectorAll("[data-pv=" + r[0] + "]").forEach(function(v){ v.textContent = (state.br[r[0]]||0) + " s"; }); }
+      mi.addEventListener("click", function(){ state.br[r[0]] = Math.max(r[2], (state.br[r[0]]||0)-1); upd(); markBq(); });
+      pl.addEventListener("click", function(){ state.br[r[0]] = Math.min(r[3], (state.br[r[0]]||0)+1); upd(); markBq(); });
+      val.textContent = (state.br[r[0]]||0) + " s"; row.appendChild(nm); row.appendChild(mi); row.appendChild(val); row.appendChild(pl); pc.appendChild(row);
     });
-    box.appendChild(pc);
-    if(id === "mixPrep"){
+    if(!gp) box.appendChild(pc);
+    if(id === "mixPrep" && !gp){
       var fr = document.createElement("div"); fr.className = "favs";
       var sv = document.createElement("button"); sv.type = "button"; sv.textContent = "Save as my favorite";
       var rs = document.createElement("button"); rs.type = "button"; rs.textContent = "Use the original";
@@ -518,6 +658,7 @@ function renderMix(){
       fr.appendChild(sv); fr.appendChild(rs); box.appendChild(fr); box.appendChild(ms);
     }
     if(id === "mixPrep" && MUSIC[state.mode]) sw("Add a soft music track (optional)", "data-music", state.music, function(on){ state.music = !!on; });
+    if(state.mode && (MODES[state.mode].chime || (MODES[state.mode].script && MODES[state.mode].script.some(function(x){ return x.chime; })))) sw("Soft chime to move on", "data-schime", state.sChime, function(on){ state.sChime = !!on; document.querySelectorAll("input[data-schime]").forEach(function(c){ c.checked = state.sChime; }); });
     sw("Move the sound slowly from ear to ear (turn off to keep it in the middle)", "data-move", state.move, setMove);
     var sp2 = document.createElement("div"); sp2.className = "fsel";
     var sl2 = document.createElement("label"); sl2.textContent = "How fast it moves"; sl2.setAttribute("for", id+"_speed");
@@ -529,12 +670,24 @@ function renderMix(){
     if(CAN_SPEAK) sw("Spoken cues (optional, off by default)", "data-speak", state.speak, setSpeak);
     sw("Keep playing if the screen locks (test)", "data-keep", state.keep, setKeep);
   });
-  updateChips();
+  updateChips(); markBq();
 }
 function updateChips(){
   document.querySelectorAll(".chip").forEach(function(c){
-    c.setAttribute("aria-pressed", String(state.mix[c.getAttribute("data-chip")] > 0));
+    var k = c.getAttribute("data-chip"); if(!k) return;
+    c.setAttribute("aria-pressed", String(state.mix[k] > 0));
   });
+}
+function markBq(){
+  var b = state.br || {};
+  document.querySelectorAll("[data-bq]").forEach(function(c){
+    var n = parseInt(c.getAttribute("data-bq"),10);
+    c.setAttribute("aria-pressed", String(b.i === n && b.h === n && b.o === n && (b.h2||0) === n));
+  });
+}
+function syncBreath(){
+  ["i","h","o","h2"].forEach(function(k){ document.querySelectorAll("[data-pv=" + k + "]").forEach(function(v){ v.textContent = (state.br[k]||0) + " s"; }); });
+  markBq();
 }
 function toggleLayer(k){
   if(state.mix[k] > 0){ LAST[k] = state.mix[k]; setLayer(k, 0); }
@@ -596,7 +749,9 @@ function setPace(on){
   state.pace = !!on;
   document.querySelectorAll("input[data-pace]").forEach(function(c){ c.checked = state.pace; });
   if(!state.pace){ $("breath").textContent = ""; $("orb").style.opacity = 1; }
+  setBoxView();
 }
+function setBoxView(){ $("stage").classList.toggle("boxmode", !!(state.pace && state.mode && MODES[state.mode].box && state.ctx)); }
 function setLayer(k, v){
   state.mix[k] = v;
   updateChips();
@@ -723,9 +878,10 @@ function begin(){
 }
 function startStep(){
   var m = MODES[state.mode], fl = state.flow;
-  state.stopping = false; state.cueKey = ""; state.cueN = 0;
+  state.stopping = false; state.cueKey = ""; state.cueN = 0; state.scriptI = -1;
   show("play");
-  $("line").textContent = m.line;
+  $("line").textContent = m.line; $("cueLbl").textContent = ""; $("holdLbl").textContent = "";
+  $("playSafe").textContent = m.safe || ""; $("play").classList.toggle("scripted", !!m.script);
   var sl = $("stepLbl");
   if(fl){ sl.textContent = "Step " + (fl.idx+1) + " of " + fl.steps.length + ": " + m.label; sl.style.display = "block"; }
   else { sl.textContent = ""; sl.style.display = "none"; }
@@ -736,11 +892,12 @@ function startStep(){
     else { show("prep"); var fm = $("favMsg"); if(fm) fm.textContent = "The sound could not start. Tap Begin to try again."; }
     return;
   }
+  setBoxView();
+  if(fl && fl.idx > 0) say("Step " + (fl.idx+1) + ". " + m.label + (m.script ? "." : ". " + m.line));
+  else if(!m.script) say(m.line);
   state.timer = setInterval(tick,250);
   state.raf = requestAnimationFrame(frame);
   tick();
-  if(fl && fl.idx > 0) say("Step " + (fl.idx+1) + ". " + m.label + ". " + m.line);
-  else say(m.line);
 }
 // move to the next step of a flow: soft chime, a short pause, then the next sound
 function advance(){
@@ -751,7 +908,7 @@ function advance(){
   clearTimeout(state.noteTimer); state.noteTimer = null;
   if(state.raf) cancelAnimationFrame(state.raf);
   state.ctx = null; state.master = null; state.layers = null; state.stopping = false;
-  $("breath").textContent = ""; $("orb").style.opacity = 1;
+  $("breath").textContent = ""; $("orb").style.opacity = 1; $("cueLbl").textContent = ""; $("holdLbl").textContent = ""; setBoxView();
   var vol = parseInt($("vol").value,10)/100;
   if(ctx){
     if(fl.chime){ try{ playChime(ctx, vol); }catch(e){} }
@@ -760,7 +917,7 @@ function advance(){
   }
   fl.idx++; state.mode = fl.steps[fl.idx]; applyDefaults(state.mode); musicProbe(state.mode); renderMix();
   show("play");
-  $("line").textContent = MODES[state.mode].line;
+  $("line").textContent = MODES[state.mode].line; $("playSafe").textContent = MODES[state.mode].safe || "";
   $("stepLbl").textContent = "Step " + (fl.idx+1) + " of " + fl.steps.length + ": " + MODES[state.mode].label;
   $("time").textContent = fmt(state.secs);
   state.advT = setTimeout(function(){
@@ -775,6 +932,7 @@ function tick(){
   if(!state.ctx) return;
   var m = MODES[state.mode], el = state.ctx.currentTime - state.startT, left = state.secs - el;
   $("time").textContent = fmt(left);
+  if(m.script && !state.stopping) scriptTick(m, el);
   if(left <= FADE_OUT && !state.stopping){
     var t = state.ctx.currentTime;
     state.master.gain.cancelScheduledValues(t);
@@ -788,6 +946,20 @@ function tick(){
   }
 }
 
+function scriptTick(m, el){
+  var s = m.script, acc = 0, idx = s.length-1;
+  for(var i=0;i<s.length;i++){ if(el < acc + s[i].d){ idx = i; break; } acc += s[i].d; }
+  var st = s[idx];
+  if(idx !== state.scriptI){
+    var first = state.scriptI < 0;
+    state.scriptI = idx;
+    $("line").textContent = st.text; $("cueLbl").textContent = st.label || "";
+    say(st.text);
+    if((m.chime || st.chime) && state.sChime && !first){ try{ playChime(state.ctx, parseInt($("vol").value,10)/100); }catch(e){} }
+  }
+  if(st.count){ var lf = Math.ceil(acc + st.d - el); $("holdLbl").textContent = lf > 0 ? String(lf) : ""; }
+  else if($("holdLbl").textContent) $("holdLbl").textContent = "";
+}
 function frame(){
   if(!state.ctx) return;
   var m = MODES[state.mode], el = state.ctx.currentTime - state.startT;
@@ -795,16 +967,23 @@ function frame(){
   var room = ($("stage").clientWidth - 96)/2;
   var sc = 1;
   if(state.pace){
-    var b = state.br || {i:m.breath[0], h:0, o:m.breath[1]}, cyc = b.i+b.h+b.o, ph = el % cyc;
-    var inhale = ph < b.i, hold = !inhale && ph < b.i+b.h;
-    var x = inhale ? ph/b.i : hold ? 1 : 1-(ph-b.i-b.h)/b.o;   // 0 empty, 1 full
+    var b = state.br || {i:m.breath[0], h:0, o:m.breath[1], h2:0}, h2 = b.h2||0, cyc = b.i+b.h+b.o+h2, ph = el % cyc;
+    var inhale = ph < b.i, hold1 = !inhale && ph < b.i+b.h, outEnd = b.i+b.h+b.o, hold2 = ph >= outEnd;
+    var hold = hold1 || hold2, pi = inhale ? 0 : hold1 ? 1 : hold2 ? 3 : 2;
+    var x = inhale ? ph/b.i : hold1 ? 1 : hold2 ? 0 : 1-(ph-b.i-b.h)/b.o;   // 0 empty, 1 full
+    if(m.box){
+      var st0 = [0, b.i, b.i+b.h, outEnd][pi], dur = [b.i, b.h, b.o, h2][pi], fr = dur > 0 ? Math.min(1,(ph-st0)/dur) : 0;
+      if(REDUCED) fr = 0;
+      var S = 146, bx = [0, fr, 1, 1-fr][pi], by = [1-fr, 0, fr, 1][pi];
+      $("boxdot").style.left = (bx*S-11)+"px"; $("boxdot").style.top = (by*S-11)+"px";
+    }
     var e = 0.5-0.5*Math.cos(Math.PI*x);                     // smooth ease
     sc = REDUCED ? 1 : 0.7 + 0.6*e;
     $("orb").style.opacity = REDUCED ? (0.55+0.45*e) : 1;
     var txt = inhale ? "Breathe in" : hold ? "Hold gently" : "Breathe out";
     if($("breath").textContent !== txt) $("breath").textContent = txt;
-    if(state.speak && CAN_SPEAK && !hold && state.cueN < 6){
-      var ck = Math.floor(el/cyc) + (inhale ? "i" : "o");
+    if(state.speak && CAN_SPEAK && (m.box || !hold) && state.cueN < (m.box ? 12 : 6)){
+      var ck = Math.floor(el/cyc) + "p" + pi;
       if(ck !== state.cueKey && !window.speechSynthesis.speaking){ state.cueKey = ck; state.cueN++; say(txt); }
     }
   }
@@ -833,7 +1012,8 @@ function finish(natural){
   }
   if(state.lock){ try{state.lock.release();}catch(e){} state.lock=null; }
   state.master = null; state.layers = null; state.stopping = false;
-  $("breath").textContent = ""; $("orb").style.opacity = 1;
+  $("breath").textContent = ""; $("orb").style.opacity = 1; $("cueLbl").textContent = ""; $("holdLbl").textContent = ""; $("playSafe").textContent = "";
+  $("stage").classList.remove("boxmode");
   if(natural) resetFeel();
   show(natural ? "done" : "home");
   if(natural) say("You made a quiet moment. Take one slow breath.");
@@ -879,11 +1059,20 @@ document.querySelectorAll("[data-mode]").forEach(function(b){
     state.mode = b.getAttribute("data-mode"); state.flow = null;
     var m = MODES[state.mode];
     applyDefaults(state.mode); musicProbe(state.mode);
-    $("prepTitle").textContent = m.label; $("prepSub").textContent = m.sub; LAST = {};
-    $("prepHero").style.backgroundImage = "url("+m.bg+")";
-    renderMix();
-    show("prep");
+    openPrep();
   });
+});
+function openPrep(){
+  var m = MODES[state.mode];
+  $("prepTitle").textContent = m.label; $("prepSub").textContent = m.sub; LAST = {};
+  $("prepHero").style.backgroundImage = "url("+m.bg+")";
+  $("lenBox").style.display = m.script ? "none" : "";
+  $("prepSafe").textContent = m.safe || "";
+  renderMix();
+  show("prep");
+}
+$("breatheOpen").addEventListener("click", function(){
+  state.mode = "box"; state.flow = null; applyDefaults("box"); musicProbe("box"); openPrep();
 });
 document.querySelectorAll("#lens button").forEach(function(b){ b.addEventListener("click",function(){ setLen(parseInt(b.getAttribute("data-min"),10)); }); });
 $("backBtn").addEventListener("click",function(){stopTest(); show("home");});
@@ -1121,7 +1310,7 @@ document.querySelectorAll("button.card").forEach(function(b){
   b.style.backgroundImage = "linear-gradient(90deg,rgba(14,20,34,.82) 0%,rgba(14,20,34,.70) 60%,rgba(14,20,34,.04) 100%),url("+m.bg+")";
 });
 setBg("bg-home.webp"); setGreet();
-document.querySelectorAll("button.card").forEach(function(b){ var k=b.getAttribute("data-mode"); b.style.setProperty("--card-accent", CARDACC[k]); b.querySelector("b").insertAdjacentHTML("afterbegin", CARDICON[k]); });
+document.querySelectorAll("button.card").forEach(function(b){ var k=b.getAttribute("data-mode"); if(MODES[k] && MODES[k].script){ b.querySelector("em").textContent = Math.round(MODES[k].secs/60) + " min"; } b.style.setProperty("--card-accent", CARDACC[k]); b.querySelector("b").insertAdjacentHTML("afterbegin", CARDICON[k]); });
 document.documentElement.setAttribute("data-screen","home");
 /* ---------- first open only: welcome screen, then one optional question ---------- */
 (function(){
