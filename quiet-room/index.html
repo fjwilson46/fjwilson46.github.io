@@ -41,6 +41,11 @@
   .quiet{background:transparent;text-align:center;font-size:18px;color:var(--soft)}
   .stop{background:#f3efe8;color:#1d2433;text-align:center;font-size:29px;font-weight:700;min-height:84px}
   .note{font-size:14px;color:var(--soft)}
+  .expect{margin:4px 0 10px;padding:12px 14px;border-radius:16px;background:rgba(14,20,34,.55);border:1px solid rgba(255,255,255,.12)}
+  .expect b{display:block;font-family:Georgia,serif;font-size:17px;color:#f6f1ea;margin-bottom:3px}
+  .expect span{font-size:16px;line-height:1.4;color:var(--ink)}
+  .intro{font-size:16px;line-height:1.4;color:var(--soft);margin:0 0 12px}
+  .expect:empty{display:none}
   .stage{position:relative;height:200px;border-radius:21px;background:rgba(18,24,36,.35);border:2px solid var(--line);overflow:hidden}
   .orb{position:absolute;top:50%;left:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;
        background:radial-gradient(circle at 35% 30%,#ffe3d6,var(--glow) 55%,#c98670);box-shadow:0 0 50px 12px rgba(242,184,162,.35)}
@@ -263,6 +268,7 @@
   <p class="greet" id="greet">Hello.</p>
   <p class="whisper" id="whisper"></p>
   <p class="lead">What would feel good right now?</p>
+  <p class="intro">Quiet Room is a short, guided calm break. Pick a ready made one or a kind of pause below, read what to expect, then press Begin. Some sessions have gentle moves, and you can skip any of them.</p>
   <p class="lead">Ready to go</p>
   <div class="tiles">
     <button class="tile preset" data-preset="quick"><b>Quick calm</b><span>Room to Breathe, 2 min</span></button>
@@ -336,6 +342,7 @@
 
 <section id="prep" class="screen">
   <div class="hero" id="prepHero"><div class="herotext"><h1 id="prepTitle"></h1><p id="prepSub"></p></div></div>
+  <div class="expect" id="prepExpect"><b>What to expect</b><span id="prepExpectTxt"></span></div>
   <p><b>Headphones on, please.</b> The sound drifts from one ear to the other, so it works best with both ears covered. Start with the volume low.</p>
   <div class="mix" id="lenBox"><h2>How long do you want?</h2><div class="lens" id="lens"><button data-min="2" aria-pressed="false">2 min</button><button data-min="3" aria-pressed="false">3 min</button><button data-min="5" aria-pressed="false">5 min</button><button data-min="10" aria-pressed="false">10 min</button></div></div>
   <div class="mix" id="mixPrep"></div>
@@ -554,6 +561,21 @@ var MODES = {
            ]}
 };
 Object.keys(MODES).forEach(function(k){ var m = MODES[k]; if(m.script){ m.secs = m.script.reduce(function(a,x){ return a + x.d; }, 0); m.line = m.script[0].text; } });
+var EXPECT = {
+ "night": "Soft sound and slow breathing. No moves. Best lying down or sitting back.",
+ "moment": "Slow breathing with soft sound. No moves, and you can stop at any time.",
+ "reset": "A short breathing break with soft sound. No moves.",
+ "tight": "Slow breathing with soft sound. No moves.",
+ "rainy": "Rain and soft sound to listen to. Nothing to do but listen.",
+ "tide": "Ocean waves and a slow breath to match. No moves.",
+ "air": "Slow breathing with wind and soft sound. No moves.",
+ "box": "You breathe in, hold, breathe out, hold, guided on screen. No other moves. Holding is optional: pick shorter counts or just breathe normally.",
+ "tense": "You squeeze one part of your body at a time, then let go, starting at your feet. A figure shows each one. Squeeze softly and skip any part.",
+ "stretch": "Slow seated moves for your neck, shoulders, wrists and arms, shown by a figure. Go only as far as feels easy, and skip any move.",
+ "place": "A short guided picture of somewhere quiet. No moves. You can close your eyes.",
+ "scan": "A slow pass from your head to your feet. A glowing figure shows each part. No moves: you just notice each part and let it soften.",
+ "snack": "A slow, mindful pause with something small to eat or drink, or just an empty cup. Skip the food if you like."
+};
 var MODE_ORDER = ["night","moment","reset","tight","rainy","tide","air","box","tense","stretch","place","scan","snack"];
 var FADE_IN = 3, FADE_OUT = 8;
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1213,6 +1235,7 @@ function openPrep(){
   $("prepHero").style.backgroundImage = "url("+m.bg+")";
   $("lenBox").style.display = m.script ? "none" : "";
   $("prepSafe").textContent = m.safe || "";
+  $("prepExpectTxt").textContent = EXPECT[state.mode] || "";
   renderMix();
   show("prep");
 }
