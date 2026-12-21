@@ -248,7 +248,7 @@
   #play.flow .stage,#play.flow.scripted .stage,#play.flow.scripted .stage.figmode,#play.flow .stage.boxmode{height:200px;flex:none}
   @media (max-height:700px){#play.scripted .stage.figmode{height:180px}.stage.boxmode{height:170px}#play.flow .stage,#play.flow.scripted .stage,#play.flow.scripted .stage.figmode,#play.flow .stage.boxmode{height:180px}}
   .fig .fs{stroke:var(--glow)} .fig .ff{fill:var(--glow)} .fig .ks{stroke:#b5835f} .fig .kf{fill:#b5835f}
-  .fig .hl{fill:#ffc48c;opacity:0;pointer-events:none} .fig line.hl{stroke:#ffc48c;fill:none;stroke-linecap:round}
+  .fig .hl{fill:var(--hl,#ffc48c);opacity:0;pointer-events:none} .fig line.hl{stroke:var(--hl,#ffc48c);fill:none;stroke-linecap:round}
   .fig .pn{fill:#4a5a78} .fig .hr{fill:#2a1f18} .fig .ch{fill:none;stroke:rgba(243,239,232,.22);stroke-width:4;stroke-linecap:round}
   .bq{min-height:48px}
 </style>
@@ -486,20 +486,20 @@ var MODES = {
              {d:40,label:"Breathe",text:"Breathe in the whole place. In slowly, and out slowly. Stay as long as you like."},
              {d:25,text:"Slowly bring your attention back to the room. You can return to this place any time. Take one more slow breath, and open your eyes."}
            ]},
-  scan:   {label:"Body Scan", rate:0.05, freqs:[110,164.8,220], noise:0.35, cutoff:420,
+  scan:   {label:"Body Scan", rate:0.05, freqs:[110,164.8,220], noise:0.35, cutoff:420, fig:true,
            sub:"Notice each part, then let it soften.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
            mix:{hum:70,music:25,rain:0,ocean:15,wind:0}, breath:[4,7], pace:false, bg:"bg-night.webp", accent:"#f2c98f",
            safe:"Nothing to fix and nothing to get right. Skip any part. Stop any time. Quiet Room is for relaxation, not medical care.",
            script:[
-             {d:25,text:"Get comfortable. We will move attention slowly down the body, from head to feet. Just notice, then let each part soften. There is nothing to fix. Skip any part. Stop any time."},
-             {d:28,label:"Head and face",text:"Head and face. Notice your forehead, your eyes, and your jaw. Let them soften."},
-             {d:28,label:"Neck and shoulders",text:"Neck and shoulders. Notice them. Let them soften and settle."},
-             {d:28,label:"Arms and hands",text:"Arms and hands. Notice them, all the way to your fingertips. Let them soften."},
-             {d:28,label:"Chest and back",text:"Chest and back. Notice your breath moving there. There is no need to change it."},
-             {d:28,label:"Belly",text:"Belly. Notice it rise and fall. Let it be soft."},
-             {d:28,label:"Hips and legs",text:"Hips and legs. Notice them, down to your knees. Let them soften."},
-             {d:28,label:"Feet",text:"Feet. Notice your ankles, your feet, and your toes. Let them rest."},
-             {d:25,text:"Notice your whole body, resting. Take one slow breath. When you are ready, move your fingers and toes, and open your eyes."}
+             {d:25,pose:"sit",text:"Get comfortable. We will move attention slowly down the body, from head to feet. Just notice, then let each part soften. There is nothing to fix. Skip any part. Stop any time."},
+             {d:28,label:"Head and face",pose:"b:head",text:"Head and face. Notice your forehead, your eyes, and your jaw. Let them soften."},
+             {d:28,label:"Neck and shoulders",pose:"b:neck",text:"Neck and shoulders. Notice them. Let them soften and settle."},
+             {d:28,label:"Arms and hands",pose:"b:arms",text:"Arms and hands. Notice them, all the way to your fingertips. Let them soften."},
+             {d:28,label:"Chest and back",pose:"b:chest",text:"Chest and back. Notice your breath moving there. There is no need to change it."},
+             {d:28,label:"Belly",pose:"b:belly",text:"Belly. Notice it rise and fall. Let it be soft."},
+             {d:28,label:"Hips and legs",pose:"b:legs",text:"Hips and legs. Notice them, down to your knees. Let them soften."},
+             {d:28,label:"Feet",pose:"b:feet",text:"Feet. Notice your ankles, your feet, and your toes. Let them rest."},
+             {d:25,pose:"b:all",text:"Notice your whole body, resting. Take one slow breath. When you are ready, move your fingers and toes, and open your eyes."}
            ]},
   snack:  {label:"Slow Snack", rate:0.05, freqs:[130.8,196,261.6], noise:0.30, cutoff:520,
            sub:"A calm little pause with something small.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
@@ -778,7 +778,7 @@ function buildFig(){
     '<g id="fThL"><rect class="pn" x="74" y="118" width="24" height="16" rx="8"/></g><g id="fThR"><rect class="pn" x="102" y="118" width="24" height="16" rx="8"/></g>'+
     '<g id="fShL"><rect class="pn" x="77" y="130" width="18" height="44" rx="8"/><ellipse class="hl hl-legs" cx="86" cy="152" rx="13" ry="26"/></g><g id="fShR"><rect class="pn" x="105" y="130" width="18" height="44" rx="8"/><ellipse class="hl hl-legs" cx="114" cy="152" rx="13" ry="26"/></g>'+
     '<g id="fFtL"><ellipse class="hr" cx="84" cy="177" rx="12" ry="5"/><ellipse class="hl hl-feet" cx="84" cy="177" rx="16" ry="8"/></g><g id="fFtR"><ellipse class="hr" cx="116" cy="177" rx="12" ry="5"/><ellipse class="hl hl-feet" cx="116" cy="177" rx="16" ry="8"/></g>'+
-    '<g id="fT"><path class="ff" d="M75 66Q100 56 125 66L128 126H72Z"/><ellipse class="hl hl-belly" cx="100" cy="106" rx="22" ry="16"/>'+
+    '<g id="fT"><path class="ff" d="M75 66Q100 56 125 66L128 126H72Z"/><ellipse class="hl hl-belly" cx="100" cy="106" rx="22" ry="16"/><ellipse class="hl hl-chest" cx="100" cy="82" rx="23" ry="13"/>'+
     '<rect class="kf" x="94" y="50" width="12" height="14" rx="5"/>'+
     '<g id="fH"><ellipse class="kf" cx="100" cy="38" rx="13" ry="15"/><circle class="hl hl-face" cx="100" cy="38" r="21"/><path class="hr" d="M86 38Q85 21 100 21Q115 21 114 38Q107 29 100 29Q93 29 86 38Z"/></g>'+
     armSVG("fAL",80)+armSVG("fAR",120)+'</g>'+
@@ -794,7 +794,7 @@ function kfv(u, pts){
 }
 function drawFig(t, d, pose){
   var u = d > 0 ? Math.min(1, Math.max(0, t/d)) : 0, S = REDUCED;
-  var tr=0, ts=1, hr=0, hy=0, uL=0, uR=0, rL=-30, rR=30, liftL=0, liftR=0, hx=0, hy2=0, hs=1, hlPart="", hlV=0, ftS=1, ftY=0, shS=1, thD=0, fcS=1;
+  var tr=0, ts=1, hr=0, hy=0, uL=0, uR=0, rL=-30, rR=30, liftL=0, liftR=0, hx=0, hy2=0, hs=1, hlPart="", hlK=.55, hlV=0, ftS=1, ftY=0, shS=1, thD=0, fcS=1;
   var env = kfv(u, [[0,0],[.16,1],[.84,1],[1,0]]); if(S) env = 1;
   if(pose === "neck"){ hr = S ? -20 : kfv(u, [[0,0],[.12,-20],[.42,-20],[.5,0],[.58,20],[.88,20],[1,0]]); }
   else if(pose === "shoulders"){
@@ -810,6 +810,12 @@ function drawFig(t, d, pose){
   }
   else if(pose === "reachR"){ tr = 12*env; uL = 170*env; rL = -30*(1-env); }
   else if(pose === "reachL"){ tr = -12*env; uR = -170*env; rR = 30*(1-env); }
+  else if(pose.charAt(0) === "b" && pose.charAt(1) === ":"){
+    var bp = pose.slice(2), MAP = {head:"face", neck:"shoulders", arms:"arms hands", chest:"chest", belly:"belly", legs:"thighs legs", feet:"feet", all:"face shoulders arms hands chest belly thighs legs feet"};
+    hlPart = MAP[bp] || ""; hlK = bp === "all" ? .38 : .6;
+    hlV = S ? 1 : kfv(u, [[0,0],[.18,1],[.82,1],[1,.5]]);
+    if(!S) ts = 1 + .008*Math.sin(t*1.1);
+  }
   else if(pose.charAt(1) === ":"){
     var sq = pose.charAt(0) === "s", part = pose.slice(2);
     var e2 = S ? (sq ? 1 : 0) : (sq ? kfv(u, [[0,0],[.3,1],[1,1]]) : kfv(u, [[0,1],[.45,0],[1,0]]));
@@ -842,7 +848,13 @@ function drawFig(t, d, pose){
   $("fThL").setAttribute("transform","translate("+thD+" 0)");
   $("fThR").setAttribute("transform","translate("+(-thD)+" 0)");
   var hls = document.querySelectorAll("#fig .hl");
-  for(var i = 0; i < hls.length; i++){ hls[i].style.opacity = (hlPart && hls[i].classList.contains("hl-"+hlPart)) ? String(.55*hlV) : "0"; }
+  $("fig").style.setProperty("--hl", pose.charAt(0) === "b" && pose.charAt(1) === ":" ? "#7fd6c8" : "#ffc48c");
+  var hp = hlPart ? hlPart.split(" ") : [];
+  for(var i = 0; i < hls.length; i++){
+    var on = false;
+    for(var j = 0; j < hp.length; j++){ if(hls[i].classList.contains("hl-"+hp[j])){ on = true; break; } }
+    hls[i].style.opacity = on ? String(hlK*hlV) : "0";
+  }
 }
 function setLayer(k, v){
   state.mix[k] = v;
