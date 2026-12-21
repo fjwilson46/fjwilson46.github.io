@@ -392,6 +392,7 @@
     <label class="sw"><span>Soft chime between sessions</span><input type="checkbox" id="fChime"></label>
     <label class="sw"><span>Soft chime for moves inside a session</span><input type="checkbox" id="fChimeIn"></label>
     <label class="sw" id="fSpeakRow"><span>Spoken cues (optional, off by default)</span><input type="checkbox" id="fSpeak" data-speak="1"></label>
+    <div id="fVoice"></div>
   </div>
   <p>Headphones work best. Start with the volume low. Skip any move, or breathe normally instead, if you prefer.</p>
   <button class="go" id="fBegin">Begin</button>
@@ -563,13 +564,13 @@ var MODES = {
 Object.keys(MODES).forEach(function(k){ var m = MODES[k]; if(m.script){ m.secs = m.script.reduce(function(a,x){ return a + x.d; }, 0); m.line = m.script[0].text; } });
 var EXPECT = {
  "night": "Soft sound and slow breathing. No moves. Best lying down or sitting back.",
- "moment": "Slow breathing with soft sound. No moves, and you can stop at any time.",
+ "moment": "Slow breathing with soft sound. A circle grows as you breathe in and shrinks as you breathe out, so breathe along with it. Try letting the out breath be a little longer than the in. No moves, and you can stop at any time.",
  "reset": "A short breathing break with soft sound. No moves.",
- "tight": "Slow breathing with soft sound. No moves.",
+ "tight": "Slow breathing with soft sound. The circle grows as you breathe in and shrinks as you breathe out. Breathe along with it and keep each out breath easy and slow. No moves.",
  "rainy": "Rain and soft sound to listen to. Nothing to do but listen.",
- "tide": "Ocean waves and a slow breath to match. No moves.",
+ "tide": "Ocean waves and a slow breath to match. The circle swells like a wave as you breathe in and settles as you breathe out. No moves.",
  "air": "Slow breathing with wind and soft sound. No moves.",
- "box": "You breathe in, hold, breathe out, hold, guided on screen. No other moves. Holding is optional: pick shorter counts or just breathe normally.",
+ "box": "A dot travels around a square. Breathe in as it rises, hold as it crosses the top, breathe out as it comes down, hold along the bottom. Each side takes the same count. Holding is optional: pick shorter counts or just breathe normally.",
  "tense": "You squeeze one part of your body at a time, then let go, starting at your feet. A figure shows each one. Squeeze softly and skip any part.",
  "stretch": "Slow seated moves for your neck, shoulders, wrists and arms, shown by a figure. Go only as far as feels easy, and skip any move.",
  "place": "A short guided picture of somewhere quiet. No moves. You can close your eyes.",
@@ -737,7 +738,7 @@ function renderMix(){
     se2.value = String(state.speed);
     se2.addEventListener("change", function(){ setSpeed(parseFloat(se2.value)); });
     sp2.appendChild(sl2); sp2.appendChild(se2); box.appendChild(sp2);
-    if(CAN_SPEAK) sw("Spoken cues (optional, off by default)", "data-speak", state.speak, setSpeak);
+    if(CAN_SPEAK){ sw("Spoken cues (optional, off by default)", "data-speak", state.speak, setSpeak); voiceRow(box, id); }
     sw("Keep playing if the screen locks (test)", "data-keep", state.keep, setKeep);
   });
   updateChips(); markBq();
@@ -790,15 +791,53 @@ function setSpeak(on){
   document.querySelectorAll("input[data-speak]").forEach(function(c){ c.checked = state.speak; });
   if(!state.speak) hush();
 }
-function say(text){
-  if(!state.speak || !CAN_SPEAK) return;
+try{ if(CAN_SPEAK && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); }catch(e){}
+var VF = /samantha|ava\b|allison|susan|karen|moira|tessa|serena|fiona|victoria|zira|hazel|jenny|aria|libby|sonia|catherine|kate|nicky|joanna|salli|female|woman/i;
+var VM = /\balex\b|daniel|\bfred\b|\btom\b|aaron|arthur|gordon|oliver|rishi|david|\bmark\b|\bguy\b|ryan|george|james|\bmale\b|\bman\b/i;
+var VQ = /enhanced|premium|natural|neural|wavenet|siri/i;
+function voicePref(){ try{ var v = localStorage.getItem("qr_voice"); if(v === "m" || v === "d" || v === "f") return v; }catch(e){} return "f"; }
+function pickVoice(pref){
+  var vs = (CAN_SPEAK && window.speechSynthesis.getVoices()) || [], best = null, bs = -99;
+  for(var i=0;i<vs.length;i++){
+    var v = vs[i]; if(!/^en/i.test(v.lang)) continue;
+    var fem = VF.test(v.name), mal = !fem && VM.test(v.name), sc = 0;
+    if(VQ.test(v.name)) sc += 4;
+    if(v.localService) sc += 2;
+    if(/^en[-_]US/i.test(v.lang)) sc += 1;
+    if(pref === "f"){ if(fem) sc += 5; if(mal) sc -= 5; }
+    if(pref === "m"){ if(mal) sc += 5; if(fem) sc -= 5; }
+    if(sc > bs){ bs = sc; best = {voice:v, fem:fem, mal:mal}; }
+  }
+  return best;
+}
+function say(text, force){
+  if(!force && (!state.speak || !CAN_SPEAK)) return null;
+  if(!CAN_SPEAK) return null;
   try{
-    var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.8; u.pitch = 0.9; u.volume = 0.7;
-    var vs = window.speechSynthesis.getVoices() || [], pick = null;
-    for(var i=0;i<vs.length;i++){ if(vs[i].localService && /^en/i.test(vs[i].lang)){ pick = vs[i]; break; } }
-    if(pick){ u.voice = pick; u.lang = pick.lang; }
+    var pref = voicePref(), pk = pickVoice(pref);
+    var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.8; u.volume = 0.7;
+    var matched = pk && ((pref === "f" && pk.fem) || (pref === "m" && pk.mal) || pref === "d");
+    u.pitch = pref === "m" ? (matched ? 0.9 : 0.7) : pref === "f" ? (matched ? 1 : 1.12) : 0.9;
+    if(pk){ u.voice = pk.voice; u.lang = pk.voice.lang; }
+    if(force) window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
-  }catch(e){}
+    return pk ? (pk.voice.name + (matched || pref === "d" ? "" : " (no matching voice on this phone, pitch adjusted)")) : "the phone default voice";
+  }catch(e){ return null; }
+}
+function voiceRow(box, id){
+  var row = document.createElement("div"); row.className = "fsel";
+  var lb = document.createElement("label"); lb.setAttribute("for", id+"_voice"); lb.textContent = "Voice for spoken cues";
+  var se = document.createElement("select"); se.id = id+"_voice";
+  [["f","Female"],["m","Male"],["d","Phone default"]].forEach(function(o){ var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; se.appendChild(op); });
+  se.value = voicePref();
+  var st = document.createElement("p"); st.className = "note"; st.setAttribute("aria-live","polite");
+  se.addEventListener("change", function(){ try{ localStorage.setItem("qr_voice", se.value); }catch(e){} document.querySelectorAll("select[id$=_voice]").forEach(function(o){ o.value = se.value; }); });
+  var bt = document.createElement("button"); bt.type = "button"; bt.className = "quiet"; bt.textContent = "Hear a sample";
+  bt.addEventListener("click", function(){
+    var r = say("Breathe in, slowly. And let it go. You are doing well.", true);
+    st.textContent = r ? "Playing with: " + r + ". Voices depend on your phone." : "This phone has no voice to play.";
+  });
+  row.appendChild(lb); row.appendChild(se); box.appendChild(row); box.appendChild(bt); box.appendChild(st);
 }
 function closeCtx(c){ try{ if(c && c.state !== "closed"){ var p = c.close(); if(p && p.catch) p.catch(function(){}); } }catch(e){} }
 function hush(){ try{ if(CAN_SPEAK) window.speechSynthesis.cancel(); }catch(e){} }
@@ -1043,7 +1082,7 @@ function begin(){
 }
 function startStep(){
   var m = MODES[state.mode], fl = state.flow;
-  state.stopping = false; state.cueKey = ""; state.cueN = 0; state.scriptI = -1;
+  state.stopping = false; state.cueKey = ""; state.cueN = 0; state.encI = -1; state.scriptI = -1;
   show("play");
   $("line").textContent = m.line; $("cueLbl").textContent = ""; $("holdLbl").textContent = "";
   $("playSafe").textContent = m.safe || ""; $("play").classList.toggle("scripted", !!m.script); $("play").classList.toggle("flow", !!fl);
@@ -1125,6 +1164,14 @@ function scriptTick(m, el){
   if(st.count){ var lf = Math.ceil(acc + st.d - el); $("holdLbl").textContent = lf > 0 ? String(lf) : ""; }
   else if($("holdLbl").textContent) $("holdLbl").textContent = "";
 }
+var PH = [
+  ["Breathe in","Slowly in","Breathe in, nice and easy","Fill up gently"],
+  ["Hold gently","Pause here","Rest for a moment"],
+  ["Breathe out","Let it all go","Breathe out slowly","Soften as you breathe out"],
+  ["Rest","Stay easy","Pause, nothing to do"]
+];
+var ENC = ["You are doing well.","There is no need to get it right.","Let your shoulders drop a little.","Let your jaw soften.","There is nowhere else to be.","If your mind wanders, that is okay. Just come back to the breath.","Feel the chair or the floor holding you.","Each breath is a fresh start."];
+function phrase(pi, cn){ var a = PH[pi] || PH[0]; return a[cn % a.length]; }
 function frame(){
   if(!state.ctx) return;
   var m = MODES[state.mode], el = state.ctx.currentTime - state.startT;
@@ -1145,10 +1192,15 @@ function frame(){
     var e = 0.5-0.5*Math.cos(Math.PI*x);                     // smooth ease
     sc = REDUCED ? 1 : 0.7 + 0.6*e;
     $("orb").style.opacity = REDUCED ? (0.55+0.45*e) : 1;
-    var txt = inhale ? "Breathe in" : hold ? "Hold gently" : "Breathe out";
+    var cn = Math.floor(el/cyc);
+    var txt = (m.box || cn < 1) ? (inhale ? "Breathe in" : hold ? "Hold gently" : "Breathe out") : phrase(pi, cn);
     if($("breath").textContent !== txt) $("breath").textContent = txt;
-    if(state.speak && CAN_SPEAK && (m.box || !hold) && state.cueN < (m.box ? 12 : 6)){
-      var ck = Math.floor(el/cyc) + "p" + pi;
+    if(cn >= 2){
+      var ei = Math.floor(cn/3) - (cn % 3 === 2 ? 0 : 1);
+      if(cn % 3 === 2 && ei !== state.encI){ state.encI = ei; var et = ENC[ei % ENC.length]; $("line").textContent = et; if(state.speak && !window.speechSynthesis.speaking) say(et); }
+    }
+    if(state.speak && CAN_SPEAK && (m.box || !hold) && state.cueN < (m.box ? 12 : 8)){
+      var ck = cn + "p" + pi;
       if(ck !== state.cueKey && !window.speechSynthesis.speaking){ state.cueKey = ck; state.cueN++; say(txt); }
     }
   }
@@ -1306,6 +1358,7 @@ function renderFlow(){
   $("fChime").checked = !!flowCfg.chime;
   $("fChimeIn").checked = !!state.sChime;
   $("fSpeakRow").style.display = CAN_SPEAK ? "" : "none";
+  $("fVoice").innerHTML = ""; if(CAN_SPEAK) voiceRow($("fVoice"), "fv");
   $("fSpeak").checked = state.speak;
   $("flowMsg").textContent = "";
   flowSum();
