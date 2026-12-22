@@ -290,7 +290,7 @@
   </div>
   <button class="quiet" id="installOpen">Keep Quiet Room on your phone</button>
   <button class="quiet" id="welcomeReplay">Replay the welcome</button>
-  <p class="note">Private: nothing leaves your phone and nothing is collected. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy details</a></p>
+  <p class="note">Your saved choices and history stay on this device. See privacy details for website hosting and optional spoken cues. Quiet Room is a gentle sound tool. It is not therapy or medical care, and it does not treat anything. <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy details</a></p>
 </section>
 
 <section id="catBreathe" class="screen">
@@ -343,7 +343,7 @@
 <section id="prep" class="screen">
   <div class="hero" id="prepHero"><div class="herotext"><h1 id="prepTitle"></h1><p id="prepSub"></p></div></div>
   <div class="expect" id="prepExpect"><b>What to expect</b><span id="prepExpectTxt"></span></div>
-  <p><b>Headphones on, please.</b> The sound drifts from one ear to the other, so it works best with both ears covered. Start with the volume low.</p>
+  <p>Headphones are optional. If you use them, start with the volume low. With headphones the sound drifts from one ear to the other.</p>
   <div class="mix" id="lenBox"><h2>How long do you want?</h2><div class="lens" id="lens"><button data-min="2" aria-pressed="false">2 min</button><button data-min="3" aria-pressed="false">3 min</button><button data-min="5" aria-pressed="false">5 min</button><button data-min="10" aria-pressed="false">10 min</button></div></div>
   <div class="mix" id="mixPrep"></div>
   <button class="quiet" id="testBtn">Test the sound: left, then right</button>
@@ -394,7 +394,7 @@
     <label class="sw" id="fSpeakRow"><span>Spoken cues (optional, off by default)</span><input type="checkbox" id="fSpeak" data-speak="1"></label>
     <div id="fVoice"></div>
   </div>
-  <p>Headphones work best. Start with the volume low. Skip any move, or breathe normally instead, if you prefer.</p>
+  <p>Headphones are optional. If you use them, start with the volume low. Skip any move, or breathe normally instead of holding, if you prefer.</p>
   <button class="go" id="fBegin">Begin</button>
   <p id="flowMsg" aria-live="polite"></p>
   <button class="quiet" id="fBack">Back</button>
@@ -505,7 +505,7 @@ var MODES = {
              {d:30,pose:"sit",text:"Now notice your whole body, resting. Take one slow breath in, and one slow breath out. When you are ready, wiggle your fingers and toes, and open your eyes."}
            ]},
   stretch:{label:"Gentle Stretch", rate:0.07, freqs:[146.8,220,293.7], noise:0.30, cutoff:700, chime:true, fig:true,
-           sub:"Six easy moves, seated. A chime says when to move on.", notes:[261.6,293.7,329.6,392,440], gap:[3.5,6],
+           sub:"Six easy seated moves: neck, shoulders, wrists, upper back and side reaches.", notes:[261.6,293.7,329.6,392,440], gap:[3.5,6],
            mix:{hum:40,music:30,rain:0,ocean:0,wind:25}, breath:[4,5], pace:false, bg:"bg-reset.webp", accent:"#f4dd9a",
            safe:"Go only as far as feels easy. Skip any move. Stop if anything hurts. Stop any time. Quiet Room is for relaxation, not medical care.",
            script:[
@@ -544,7 +544,7 @@ var MODES = {
              {d:28,label:"Belly",pose:"b:belly",text:"Belly. Notice it rise and fall. Let it be soft."},
              {d:28,label:"Hips and legs",pose:"b:legs",text:"Hips and legs. Notice them, down to your knees. Let them soften."},
              {d:28,label:"Feet",pose:"b:feet",text:"Feet. Notice your ankles, your feet, and your toes. Let them rest."},
-             {d:25,pose:"b:all",text:"Notice your whole body, resting. Take one slow breath. When you are ready, move your fingers and toes, and open your eyes."}
+             {d:25,pose:"b:all",text:"Notice your whole body, resting. Take one slow breath. When you are ready, you can move your fingers and toes if you like, and open your eyes."}
            ]},
   snack:  {label:"Slow Snack", rate:0.05, freqs:[130.8,196,261.6], noise:0.30, cutoff:520,
            sub:"A calm little pause with something small.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
@@ -554,7 +554,7 @@ var MODES = {
              {d:30,text:"Pick something small that you like, or a warm drink. Have as much or as little as you want. If you are not eating now, just hold a cup and pretend. Stop any time."},
              {d:25,label:"Look",text:"Take one slow breath. Look at it. Notice the color and the shape."},
              {d:25,label:"Smell",text:"Bring it close. Notice the smell. Take your time."},
-             {d:30,label:"First bite",text:"Take a small bite or sip at your own pace, or skip the food. Let it rest, very slowly."},
+             {d:30,label:"First bite",text:"Take a small bite or sip at your own pace, or skip the food. If you took a bite, chew at your own pace. Otherwise, notice the cup or take a quiet pause."},
              {d:40,label:"Slowly",text:"Chew slowly. Notice the taste and the feel of it. There is no hurry."},
              {d:25,label:"Pause",text:"Set your fork or cup down. Take one slow breath."},
              {d:40,label:"Again",text:"When you are ready, take another bite or sip the same way. Go at your own pace."},
@@ -572,16 +572,17 @@ var EXPECT = {
  "air": "Slow breathing with wind and soft sound. No moves.",
  "box": "A dot travels around a square. Breathe in as it rises, hold as it crosses the top, breathe out as it comes down, hold along the bottom. Each side takes the same count. Holding is optional: pick shorter counts or just breathe normally.",
  "tense": "You squeeze one part of your body at a time, then let go, starting at your feet. A figure shows each one. Squeeze softly and skip any part.",
- "stretch": "Slow seated moves for your neck, shoulders, wrists and arms, shown by a figure. Go only as far as feels easy, and skip any move.",
+ "stretch": "Slow seated moves for your neck, shoulders, wrists, upper back and sides, shown by a figure. Go only as far as feels easy, and skip any move.",
  "place": "A short guided picture of somewhere quiet. No moves. You can close your eyes.",
- "scan": "A slow pass from your head to your feet. A glowing figure shows each part. No moves: you just notice each part and let it soften.",
+ "scan": "A slow pass from your head to your feet. A glowing figure shows each part. You notice each part and let it soften. Moving your fingers and toes at the end is optional.",
  "snack": "A slow, mindful pause with something small to eat or drink, or just an empty cup. Skip the food if you like."
 };
 var MODE_ORDER = ["night","moment","reset","tight","rainy","tide","air","box","tense","stretch","place","scan","snack"];
 var FADE_IN = 3, FADE_OUT = 8;
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var AC = window.AudioContext || window.webkitAudioContext;
-var CAN_SPEAK = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
+var HAS_TTS = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
+var CAN_SPEAK = !!AC || HAS_TTS;
 var state = {mode:null, ctx:null, master:null, startT:0, timer:null, raf:null, stopping:false, lock:null,
              mix:{hum:70,music:40,rain:0,ocean:0,wind:0,nwhite:0,npink:0,nbrown:0}, pace:false, keep:false, secs:180, layers:null, noteTimer:null,
              flow:null, move:true, speed:1, lfo:null, depth:null, speak:false, advT:null, oldCtx:null, cueKey:"", cueN:0, feelModes:[], scriptI:-1, sChime:true};
@@ -790,59 +791,121 @@ function setSpeak(on){
   state.speak = !!on && CAN_SPEAK;
   document.querySelectorAll("input[data-speak]").forEach(function(c){ c.checked = state.speak; });
   if(!state.speak) hush();
+  else { primeVoice(); saveClips(voicePref()); }
 }
-try{ if(CAN_SPEAK && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); }catch(e){}
-var VF = /samantha|ava\b|allison|susan|karen|moira|tessa|serena|fiona|victoria|zira|hazel|jenny|aria|libby|sonia|catherine|kate|nicky|joanna|salli|female|woman/i;
-var VM = /\balex\b|daniel|\bfred\b|\btom\b|aaron|arthur|gordon|oliver|rishi|david|\bmark\b|\bguy\b|ryan|george|james|\bmale\b|\bman\b/i;
-var VQ = /enhanced|premium|natural|neural|wavenet|siri/i;
-function voicePref(){ try{ var v = localStorage.getItem("qr_voice"); if(v === "m" || v === "d" || v === "f") return v; }catch(e){} return "f"; }
-function pickVoice(pref){
-  var vs = (CAN_SPEAK && window.speechSynthesis.getVoices()) || [], best = null, bs = -99;
-  for(var i=0;i<vs.length;i++){
-    var v = vs[i]; if(!/^en/i.test(v.lang)) continue;
-    var fem = VF.test(v.name), mal = !fem && VM.test(v.name), sc = 0;
-    if(VQ.test(v.name)) sc += 4;
-    if(v.localService) sc += 2;
-    if(/^en[-_]US/i.test(v.lang)) sc += 1;
-    if(pref === "f"){ if(fem) sc += 5; if(mal) sc -= 5; }
-    if(pref === "m"){ if(mal) sc += 5; if(fem) sc -= 5; }
-    if(sc > bs){ bs = sc; best = {voice:v, fem:fem, mal:mal}; }
-  }
-  return best;
-}
-function say(text, force){
-  if(!force && (!state.speak || !CAN_SPEAK)) return null;
-  if(!CAN_SPEAK) return null;
+// spoken cues: clips recorded ahead of time (same ids in voice/f and voice/m), or the phone's own voice
+var CLIPS = {"Breathe in":"b1_00","Slowly in":"b1_01","Breathe in, nice and easy":"b1_02","Fill up gently":"b1_03","Hold gently":"b1_04","Pause here":"b1_05","Rest for a moment":"b1_06","Breathe out":"b1_07","Let it all go":"b1_08","Breathe out slowly":"b1_09","Soften as you breathe out":"b1_10","Rest":"b1_11","Stay easy":"b1_12","Pause, nothing to do":"b1_13","Step two.":"b1_14","Step three.":"b1_15","You made a quiet moment. Take one slow breath.":"b1_16","Breathe in, slowly. And let it go.":"b1_17","Night.":"b1_18","Hard moment.":"b1_19","Room to breathe.":"b1_20","Midday reset.":"b1_21","Rain on the roof.":"b1_22","Slow tide.":"b1_23","Open air.":"b1_24","Box Breathing.":"b1_25","Tense and Let Go.":"b1_26","Gentle Stretch.":"b1_27","Calm Place.":"b1_28","Body Scan.":"b1_29","Slow Snack.":"b1_30","Let your shoulders soften. Breathe out slowly.":"b2_00","You are here. Feel your feet on the floor. Let each breath out be long and slow.":"b2_01","Feel the floor under you. The walls are not moving. There is room. Breathe out slowly.":"b2_02","Soften your jaw. Let your eyes rest on something far away.":"b2_03","Listen to the rain. Let your shoulders drop. Nothing needs you right now.":"b2_04","Let each breath rise and fall like a wave. Breathe out slowly.":"b2_05","Feel the air on your face. Let your eyes rest far away. Take your time.":"b2_06","Follow the glow around the square. In, hold, out, hold. Breathe normally any time.":"b2_07","Get comfortable. We will gently squeeze one part of the body at a time, then let it go. Squeeze softly, never hard. Skip any part that is sore. Stop any time.":"b2_08","Feet. Curl your toes and press them down gently.":"b2_09","Let go. Let your feet rest.":"b2_10","Lower legs. Tighten them gently.":"b2_11","Let go. Let your legs be heavy.":"b2_12","Thighs. Press your knees together softly.":"b2_13","Let go. Let your legs fall apart and rest.":"b2_14","Belly. Pull it in a little.":"b2_15","Let go. Let your belly be soft.":"b2_16","Hands. Make soft fists.":"b2_17","Let go. Let your fingers open.":"b2_18","Arms. Press your elbows in toward your sides.":"b2_19","Let go. Let your arms rest.":"b2_20","Shoulders. Lift them toward your ears.":"b2_21","Let go. Let your shoulders drop.":"b2_22","Face. Scrunch your face softly.":"b2_23","Let go. Let your jaw and eyes soften.":"b2_24","Now notice your whole body, resting. Take one slow breath in, and one slow breath out. When you are ready, wiggle your fingers and toes, and open your eyes.":"b2_25","Sit tall in a chair with your feet flat on the floor. Move slowly, and only as far as feels easy. Skip any move. Stop if anything hurts.":"b3_00","Neck. Let your right ear drop toward your right shoulder. Breathe slowly. Halfway through, lift up and let your left ear drop to the left.":"b3_01","Shoulders. Lift them up toward your ears, then roll them back and down. Keep it slow.":"b3_02","Wrists and hands. Hold your arms out in front of you. Make slow circles with your wrists, then open and close your hands.":"b3_03","Upper back. Cross your arms and give yourself a hug. Let your head and back round forward a little.":"b3_04","Side reach. Lift your right arm up and lean gently to the left. Keep both hips on the chair.":"b3_05","Other side. Lift your left arm up and lean gently to the right. Keep both hips on the chair.":"b3_06","Sit tall again and let your arms rest. Take one slow breath. Notice how you feel, whatever it is.":"b3_07","Close your eyes if you like, or look softly at one spot. Think of a quiet place you like, or make one up. A porch, a shore, a quiet room. It is yours.":"b3_08","Look around your place. What do you see? Notice the light, the colors, anything that moves slowly.":"b3_09","Now listen. What sounds are there? Maybe wind, water, or a soft hush. Let them come to you.":"b3_10","Feel the air on your skin. Feel what you are sitting or standing on. Let your body be held there.":"b3_11","Is there a smell here? Fresh air, warm wood, rain, something sweet. Take it in slowly.":"b3_12","Breathe in the whole place. In slowly, and out slowly. Stay as long as you like.":"b3_13","Slowly bring your attention back to the room. You can return to this place any time. Take one more slow breath, and open your eyes.":"b3_14","Get comfortable. We will move attention slowly down the body, from head to feet. Just notice, then let each part soften. There is nothing to fix. Skip any part. Stop any time.":"b4_00","Head and face. Notice your forehead, your eyes, and your jaw. Let them soften.":"b4_01","Neck and shoulders. Notice them. Let them soften and settle.":"b4_02","Arms and hands. Notice them, all the way to your fingertips. Let them soften.":"b4_03","Chest and back. Notice your breath moving there. There is no need to change it.":"b4_04","Belly. Notice it rise and fall. Let it be soft.":"b4_05","Hips and legs. Notice them, down to your knees. Let them soften.":"b4_06","Feet. Notice your ankles, your feet, and your toes. Let them rest.":"b4_07","Notice your whole body, resting. Take one slow breath. When you are ready, you can move your fingers and toes if you like, and open your eyes.":"b4_08","Pick something small that you like, or a warm drink. Have as much or as little as you want. If you are not eating now, just hold a cup and pretend. Stop any time.":"b4_09","Take one slow breath. Look at it. Notice the color and the shape.":"b4_10","Bring it close. Notice the smell. Take your time.":"b4_11","Take a small bite or sip at your own pace, or skip the food. If you took a bite, chew at your own pace. Otherwise, notice the cup or take a quiet pause.":"b4_12","Chew slowly. Notice the taste and the feel of it. There is no hurry.":"b4_13","Set your fork or cup down. Take one slow breath.":"b4_14","When you are ready, take another bite or sip the same way. Go at your own pace.":"b4_15","Take one more slow breath. Take a small pause before the next thing.":"b4_16"};
+var VOICES = {f:"Lumi (female)", m:"Bodi (male)"};
+function voicePref(){ try{ var v = localStorage.getItem("qr_voice"); if(v === "m" || v === "phone") return v; }catch(e){} return "f"; }
+function volNow(){ return parseInt($("vol").value,10)/100; }
+var vx = null, vgain = null, vq = [], vsrc = null, vbusy = false, vgen = 0, vbuf = {}, vsaved = {};
+function primeVoice(){
+  if(!AC) return;
   try{
-    var pref = voicePref(), pk = pickVoice(pref);
-    var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.8; u.volume = 0.7;
-    var matched = pk && ((pref === "f" && pk.fem) || (pref === "m" && pk.mal) || pref === "d");
-    u.pitch = pref === "m" ? (matched ? 0.9 : 0.7) : pref === "f" ? (matched ? 1 : 1.12) : 0.9;
-    if(pk){ u.voice = pk.voice; u.lang = pk.voice.lang; }
-    if(force) window.speechSynthesis.cancel();
+    if(!vx){ vx = new AC(); vgain = vx.createGain(); vgain.connect(vx.destination); }
+    if(vx.state !== "running" && vx.resume){ var p = vx.resume(); if(p && p.catch) p.catch(function(){}); }
+  }catch(e){}
+}
+function clipUrl(pref, id){ return "voice/" + pref + "/" + id + ".mp3"; }
+// fetch every clip for a voice once, so the service worker keeps them for offline use
+function saveClips(pref){
+  if(!VOICES[pref] || vsaved[pref]) return;
+  vsaved[pref] = true;
+  Object.keys(CLIPS).reduce(function(p, k){
+    return p.then(function(){ return fetch(clipUrl(pref, CLIPS[k])).then(function(r){ return r.arrayBuffer(); }); });
+  }, Promise.resolve()).catch(function(){ vsaved[pref] = false; });
+}
+function clipIds(text){
+  if(CLIPS[text]) return [CLIPS[text]];
+  var m = /^Step (2|3)\. ([^.]+)\.(?: (.*))?$/.exec(text);
+  if(!m) return null;
+  var a = [CLIPS[m[1] === "2" ? "Step two." : "Step three."], CLIPS[m[2] + "."]];
+  if(m[3]) a.push(CLIPS[m[3]]);
+  return a.every(Boolean) ? a : null;
+}
+function loadClip(pref, id){
+  var u = clipUrl(pref, id);
+  if(!vbuf[u]){
+    vbuf[u] = fetch(u).then(function(r){ if(!r.ok) throw new Error("missing"); return r.arrayBuffer(); })
+      .then(function(ab){ return new Promise(function(ok, no){ vx.decodeAudioData(ab, ok, no); }); });
+    vbuf[u].catch(function(){ delete vbuf[u]; });
+  }
+  return vbuf[u];
+}
+function pump(){
+  if(vbusy || !vq.length) return;
+  var job = vq.shift(), gen = vgen;
+  vbusy = true;
+  loadClip(job.pref, job.id).then(function(buf){
+    if(gen !== vgen) return;
+    var src = vx.createBufferSource(); src.buffer = buf; src.connect(vgain); vsrc = src;
+    src.onended = function(){ if(gen !== vgen) return; vsrc = null; vbusy = false; pump(); };
+    vgain.gain.value = Math.min(1, volNow()*2.8);
+    src.start();
+    if(job.on) job.on.start(VOICES[job.pref]);
+  }).catch(function(){
+    if(gen !== vgen) return;
+    vbusy = false; vq = [];
+    if(job.on) job.on.fail(); else if(job.text) phoneSay(job.text);
+  });
+}
+function voiceBusy(){ return vbusy || vq.length > 0 || (HAS_TTS && window.speechSynthesis.speaking); }
+function phoneSay(text, force, on){
+  if(!HAS_TTS) return null;
+  try{
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.8; u.volume = Math.min(1, volNow()*2.8);
+    var name = "your phone's own voice";
+    if(on){ u.onstart = function(){ on.start(name); }; u.onerror = function(ev){ if(ev.error !== "canceled" && ev.error !== "interrupted") on.fail(); }; }
     window.speechSynthesis.speak(u);
-    return pk ? (pk.voice.name + (matched || pref === "d" ? "" : " (no matching voice on this phone, pitch adjusted)")) : "the phone default voice";
+    return name;
   }catch(e){ return null; }
+}
+function say(text, force, on){
+  if(!force && !state.speak) return null;
+  if(!(volNow() > 0)) return null;
+  if(force) hush();
+  var pref = voicePref(), ids = VOICES[pref] ? clipIds(text) : null;
+  if(!ids || !vx) return phoneSay(text, force, on);
+  ids.forEach(function(id, i){ vq.push({pref:pref, id:id, text:i ? null : text, on:i ? null : on}); });
+  pump();
+  return VOICES[pref];
 }
 function voiceRow(box, id){
   var row = document.createElement("div"); row.className = "fsel";
   var lb = document.createElement("label"); lb.setAttribute("for", id+"_voice"); lb.textContent = "Voice for spoken cues";
   var se = document.createElement("select"); se.id = id+"_voice";
-  [["f","Female"],["m","Male"],["d","Phone default"]].forEach(function(o){ var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; se.appendChild(op); });
+  [["f", VOICES.f], ["m", VOICES.m], ["phone", "This phone's own voice"]].forEach(function(o){
+    if(o[0] === "phone" && !HAS_TTS) return;
+    var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; se.appendChild(op);
+  });
   se.value = voicePref();
   var st = document.createElement("p"); st.className = "note"; st.setAttribute("aria-live","polite");
-  se.addEventListener("change", function(){ try{ localStorage.setItem("qr_voice", se.value); }catch(e){} document.querySelectorAll("select[id$=_voice]").forEach(function(o){ o.value = se.value; }); });
+  se.addEventListener("change", function(){
+    hush();
+    try{ localStorage.setItem("qr_voice", se.value); }catch(e){}
+    document.querySelectorAll("select[id$=_voice]").forEach(function(o){ o.value = se.value; });
+    if(state.speak) saveClips(se.value);
+  });
+  var hint = document.createElement("p"); hint.className = "note"; hint.textContent = "Lumi and Bodi are computer made voices, recorded ahead of time. A sample plays sound but does not turn spoken cues on. It follows the volume slider, so start with your phone volume low.";
   var bt = document.createElement("button"); bt.type = "button"; bt.className = "quiet"; bt.textContent = "Hear a sample";
   bt.addEventListener("click", function(){
-    var r = say("Breathe in, slowly. And let it go. You are doing well.", true);
-    st.textContent = r ? "Playing with: " + r + ". Voices depend on your phone." : "This phone has no voice to play.";
+    st.textContent = "Starting the sample.";
+    primeVoice();
+    var r = say("Breathe in, slowly. And let it go.", true, {start:function(n){ st.textContent = "Playing with " + n + "."; }, fail:function(){ st.textContent = "This voice could not play. Try another one."; }});
+    if(!r) st.textContent = volNow() > 0 ? "This phone has no voice to play." : "The volume is at zero, so nothing plays.";
   });
-  row.appendChild(lb); row.appendChild(se); box.appendChild(row); box.appendChild(bt); box.appendChild(st);
+  row.appendChild(lb); row.appendChild(se); box.appendChild(row); box.appendChild(hint); box.appendChild(bt); box.appendChild(st);
 }
 function closeCtx(c){ try{ if(c && c.state !== "closed"){ var p = c.close(); if(p && p.catch) p.catch(function(){}); } }catch(e){} }
-function hush(){ try{ if(CAN_SPEAK) window.speechSynthesis.cancel(); }catch(e){} }
+function hush(){
+  vgen++; vq = []; vbusy = false;
+  if(vsrc){ try{ vsrc.onended = null; vsrc.stop(); }catch(e){} vsrc = null; }
+  try{ if(HAS_TTS) window.speechSynthesis.cancel(); }catch(e){}
+}
 function playChime(ctx, vol){
-  var t = ctx.currentTime + 0.05, peak = Math.max(0.01, 0.18*vol);
+  if(!(vol > 0)) return;
+  var t = ctx.currentTime + 0.05, peak = 0.18*vol;
   [[523.25,1],[783.99,0.45],[1046.5,0.2]].forEach(function(p){
     var o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = p[0];
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak*p[1], t+0.15);
@@ -1068,6 +1131,8 @@ function startSound(m){
 }
 
 function setVolume(){
+  if(!(volNow() > 0)) hush();
+  if(vgain) vgain.gain.value = Math.min(1, volNow()*2.8);
   if(!state.master||state.stopping) return;
   var v = parseInt($("vol").value,10)/100, t = state.ctx.currentTime;
   state.master.gain.cancelScheduledValues(t);
@@ -1075,10 +1140,11 @@ function setVolume(){
 }
 
 function begin(){
-  stopTest(); stopMusic();
+  stopTest(); stopMusic(); hush();
+  if(state.speak) primeVoice();
   startStep();
   if(!state.ctx) return;
-  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){state.lock=l;}).catch(function(){}); }catch(e){}
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){ if(!state.ctx && !state.flow){ l.release(); return; } state.lock=l; }).catch(function(){}); }catch(e){}
 }
 function startStep(){
   var m = MODES[state.mode], fl = state.flow;
@@ -1170,7 +1236,7 @@ var PH = [
   ["Breathe out","Let it all go","Breathe out slowly","Soften as you breathe out"],
   ["Rest","Stay easy","Pause, nothing to do"]
 ];
-var ENC = ["You are doing well.","There is no need to get it right.","Let your shoulders drop a little.","Let your jaw soften.","There is nowhere else to be.","If your mind wanders, that is okay. Just come back to the breath.","Feel the chair or the floor holding you.","Each breath is a fresh start."];
+var ENC = ["Go at your own pace.","There is no need to get it right.","Let your shoulders drop a little.","Let your jaw soften.","There is nowhere else to be.","If your mind wanders, that is okay. Just come back to the breath.","Feel the chair or the floor holding you.","Each breath is a fresh start."];
 function phrase(pi, cn){ var a = PH[pi] || PH[0]; return a[cn % a.length]; }
 function frame(){
   if(!state.ctx) return;
@@ -1195,13 +1261,13 @@ function frame(){
     var cn = Math.floor(el/cyc);
     var txt = (m.box || cn < 1) ? (inhale ? "Breathe in" : hold ? "Hold gently" : "Breathe out") : phrase(pi, cn);
     if($("breath").textContent !== txt) $("breath").textContent = txt;
-    if(cn >= 2){
+    if(cn >= 2 && !m.box){
       var ei = Math.floor(cn/3) - (cn % 3 === 2 ? 0 : 1);
-      if(cn % 3 === 2 && ei !== state.encI){ state.encI = ei; var et = ENC[ei % ENC.length]; $("line").textContent = et; if(state.speak && !window.speechSynthesis.speaking) say(et); }
+      if(cn % 3 === 2 && ei !== state.encI){ state.encI = ei; var et = ENC[ei % ENC.length]; $("line").textContent = et; }
     }
     if(state.speak && CAN_SPEAK && (m.box || !hold) && state.cueN < (m.box ? 12 : 8)){
       var ck = cn + "p" + pi;
-      if(ck !== state.cueKey && !window.speechSynthesis.speaking){ state.cueKey = ck; state.cueN++; say(txt); }
+      if(ck !== state.cueKey && !voiceBusy()){ state.cueKey = ck; state.cueN++; say(txt); }
     }
   }
   if(m.fig && state.scriptI >= 0) drawFig(el - state.figA, state.figD, state.figP);
@@ -1275,7 +1341,7 @@ function testTone(){
 document.querySelectorAll("[data-mode]").forEach(function(b){
   b.addEventListener("click",function(){
     state.mode = b.getAttribute("data-mode"); state.flow = null;
-    state.from = (document.querySelector(".screen.on")||{}).id || "home";
+    state.from = (document.querySelector(".screen.on")||{}).id || "home"; state.opener = b;
     var m = MODES[state.mode];
     applyDefaults(state.mode); musicProbe(state.mode);
     openPrep();
@@ -1292,7 +1358,8 @@ function openPrep(){
   show("prep");
 }
 document.querySelectorAll("#lens button").forEach(function(b){ b.addEventListener("click",function(){ setLen(parseInt(b.getAttribute("data-min"),10)); }); });
-$("backBtn").addEventListener("click",function(){stopTest(); show(state.from && state.from.indexOf("cat") === 0 ? state.from : "home");});
+$("backBtn").addEventListener("click",function(){stopTest(); hush(); show(state.from && state.from.indexOf("cat") === 0 ? state.from : "home"); focusOpener();});
+function focusOpener(){ try{ if(state.opener) state.opener.focus(); }catch(e){} }
 $("testBtn").addEventListener("click",function(){ if(!AC){alert("This browser cannot play the sound.");return;} testTone(); });
 $("startBtn").addEventListener("click",function(){ if(!AC){alert("This browser cannot play the sound.");return;} begin(); });
 $("stopBtn").addEventListener("click",function(){finish(false);});
@@ -1335,6 +1402,9 @@ function flowSum(){
   flowCfg.steps.forEach(function(k){ if(!k) return; n++; var f = favGet(k); tot += f ? f.secs : MODES[k].secs; });
   $("fSum").textContent = n + (n === 1 ? " step" : " steps") + ", about " + Math.round(tot/60) + " minutes in all.";
 }
+function flowExpect(){
+  [0,1,2].forEach(function(i){ var e = $("fx"+i); if(!e) return; var k = flowCfg.steps[i]; e.textContent = k ? "What to expect: " + EXPECT[k] : ""; e.style.display = k ? "" : "none"; });
+}
 function renderFlow(){
   var box = $("fSteps"); box.innerHTML = "";
   [0,1,2].forEach(function(i){
@@ -1351,10 +1421,12 @@ function renderFlow(){
     sel.addEventListener("change", function(){
       flowCfg.steps[i] = sel.value;
       if(i === 1 && !sel.value){ flowCfg.steps[2] = ""; $("fs2").value = ""; }
-      saveFlow(); flowSum();
+      saveFlow(); flowSum(); flowExpect();
     });
-    row.appendChild(lab); row.appendChild(sel); box.appendChild(row);
+    var ex = document.createElement("p"); ex.className = "note"; ex.id = "fx"+i;
+    row.appendChild(lab); row.appendChild(sel); box.appendChild(row); box.appendChild(ex);
   });
+  flowExpect();
   $("fChime").checked = !!flowCfg.chime;
   $("fChimeIn").checked = !!state.sChime;
   $("fSpeakRow").style.display = CAN_SPEAK ? "" : "none";
@@ -1379,6 +1451,7 @@ function openFlowScreen(title, intro){
   $("fTitle").textContent = title; $("fIntro").textContent = intro; renderFlow(); show("flow");
 }
 $("flowOpen").addEventListener("click", function(){
+  state.opener = $("flowOpen");
   flowCfg = readFlow();
   flowIsPreset = false;
   openFlowScreen("Build your own flow", "Chain up to three sessions into one. Pick one from each kind of pause, or any you like. A soft chime can play between steps, so you do not need to touch your phone.");
@@ -1393,14 +1466,15 @@ document.querySelectorAll("[data-catback]").forEach(function(b){ b.addEventListe
 document.querySelectorAll("[data-preset]").forEach(function(b){
   b.addEventListener("click", function(){
     var p = PRESETS[b.getAttribute("data-preset")]; if(!p) return;
+    state.opener = b;
     var st = p.steps.slice(); while(st.length < 3) st.push("");
     var cpf = chimePref();
     flowCfg = {steps:st, chime: cpf === null ? readFlow().chime : cpf};
     flowIsPreset = true;
-    openFlowScreen(p.name, "Ready to go. Put your headphones on, keep the volume low, and tap Begin. You can change any step first if you like.");
+    openFlowScreen(p.name, "Ready to go. Read what to expect for each step, then tap Begin. You can change any step first if you like.");
   });
 });
-$("fBack").addEventListener("click", function(){ show("home"); });
+$("fBack").addEventListener("click", function(){ hush(); show("home"); focusOpener(); });
 $("fChime").addEventListener("change", function(){ flowCfg.chime = $("fChime").checked; saveChimePref(flowCfg.chime); saveFlow(); });
 $("fChimeIn").addEventListener("change", function(){
   state.sChime = $("fChimeIn").checked;
