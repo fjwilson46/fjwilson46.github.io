@@ -17,7 +17,7 @@
 <meta property="og:image" content="og-thumb.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<title>Quiet Room (working name)</title>
+<title>Quiet Room</title>
 <style>
   :root{--bg:#1d2433;--card:#2a3348;--ink:#f3efe8;--soft:#b9c0d0;--glow:#f2b8a2;--line:#3b4560}
   *{box-sizing:border-box}
@@ -460,7 +460,7 @@ var MODES = {
            sub:"A short breath in your day.", notes:[261.6,293.7,329.6,392,440], gap:[2.5,4.5],
            mix:{hum:60,music:40,rain:0,ocean:0,wind:25}, breath:[4,4], pace:false, bg:"bg-reset.webp", accent:"#f4dd9a",
            line:"Soften your jaw. Let your eyes rest on something far away."},
-  // new sessions (Dec 20): names and sounds are guesses, CHECK with Fred. Pictures are reused, new art can come later.
+  // new sessions (Dec 20): pictures are reused.
   rainy:  {label:"Rain on the roof", secs:300, rate:0.06, freqs:[110,146.8,196],   noise:0.35, cutoff:450, order:4,
            sub:"Let the day wash off.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
            mix:{hum:35,music:15,rain:75,ocean:0,wind:0}, breath:[4,7], pace:false, bg:"bg-night.webp", accent:"#9fc7e8",
@@ -474,7 +474,7 @@ var MODES = {
            mix:{hum:30,music:25,rain:0,ocean:0,wind:70}, breath:[4,5], pace:false, bg:"bg-reset.webp", accent:"#c5e0a5",
            line:"Feel the air on your face. Let your eyes rest far away. Take your time."}
   ,
-  // build 3 (Dec 20): box breathing and guided pauses. Names, wording, sounds and pictures are guesses, CHECK with Fred.
+  // build 3 (Dec 20): box breathing and guided pauses. 
   box:    {label:"Box Breathing", secs:120, rate:0.05, freqs:[110,164.8,220], noise:0.30, cutoff:450, box:true,
            sub:"In, hold, out, hold. Follow the glow around the square.", notes:[196,220,261.6,293.7,329.6], gap:[4,7],
            mix:{hum:55,music:20,rain:0,ocean:0,wind:20}, breath:[4,4], hold:[4,4], pace:true, bg:"bg-sky.webp", accent:"#b9d3f0",
@@ -740,7 +740,7 @@ function renderMix(){
     se2.addEventListener("change", function(){ setSpeed(parseFloat(se2.value)); });
     sp2.appendChild(sl2); sp2.appendChild(se2); box.appendChild(sp2);
     if(CAN_SPEAK){ sw("Spoken cues (optional, off by default)", "data-speak", state.speak, setSpeak); voiceRow(box, id); }
-    sw("Keep playing if the screen locks (test)", "data-keep", state.keep, setKeep);
+    sw("Keep playing if the screen locks", "data-keep", state.keep, setKeep);
   });
   updateChips(); markBq();
 }
@@ -1525,7 +1525,7 @@ function renderRoutine(){
 function p2(n){ return (n<10?"0":"")+n; }
 function icsFold(line){ var out = [], l = line; while(l.length>74){ out.push(l.slice(0,74)); l = " "+l.slice(74); } out.push(l); return out.join("\r\n"); }
 function buildICS(){
-  var now = new Date(), url = /^https?:$/.test(location.protocol) ? location.href.split("#")[0] : "";
+  var now = new Date(), url = /^https?:$/.test(location.protocol) && !/\.invalid$/.test(location.hostname) ? location.href.split("#")[0] : "";
   var stamp = now.getUTCFullYear()+p2(now.getUTCMonth()+1)+p2(now.getUTCDate())+"T"+p2(now.getUTCHours())+p2(now.getUTCMinutes())+p2(now.getUTCSeconds())+"Z";
   var days = []; routine.days.forEach(function(v,i){ if(v) days.push(BYDAY[i]); });
   var L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Quiet Room//Routine//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"], n = 0;
@@ -1559,7 +1559,7 @@ $("rMake").addEventListener("click", function(){
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"}));
   a.download = "quiet-room-routine.ics"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} }, 4000);
-  $("routineMsg").textContent = "Done. Open the file to add it to your calendar.";
+  $("routineMsg").textContent = "Save the file, then open it to add it to your calendar.";
 });
 
 /* ---------- my month: plan plus sessions taken, kept on this phone only ---------- */

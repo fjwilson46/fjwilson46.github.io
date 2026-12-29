@@ -1,4 +1,4 @@
-var V = "quiet-room-v1-46";
+var V = "quiet-room-v1-47";
 var VOICE = "qrvoice-1";   // recorded cues; kept across app updates. Change the number if a clip changes.
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./privacy.html", "./terms.html", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-thumb.jpg", "./bg-home.webp", "./bg-night.webp", "./bg-moment.webp", "./bg-reset.webp", "./bg-done.webp", "./bg-sky.webp"];
 self.addEventListener("install", function (e) {
