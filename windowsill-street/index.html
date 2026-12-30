@@ -19,6 +19,11 @@ dialog{border:14px solid #e7b47a;border-radius:20px;background:#232d50;color:#fd
 #them{width:200px;height:220px;display:block;margin:auto;background:radial-gradient(#ffe9a8,#c98a52);border-radius:16px}#you{width:80px;height:90px;display:block;margin:-60px 6px 0 auto;background:#fff3d6;border:3px solid #fff;border-radius:12px;position:relative}#end{background:#c0392b;color:#fff;width:100%;margin-top:10px}
 #phone,#open{width:100%;background:#fff6e4;color:#3a2416;border-radius:999px;margin-top:8px}#phone{background:#2f6b45;color:#fff}
 #pick{display:grid;gap:6px;margin-top:8px}#pick[hidden]{display:none}#pick button{background:#fff6e4;color:#3a2416;border-radius:14px;text-align:left;padding:10px 12px}#pick small{display:block;font-weight:400}
+#fam{width:100%;background:#fff6e4;color:#3a2416;border-radius:999px;margin-top:8px}
+#group{background:#fff6e4;color:#3a2416;border-radius:16px;padding:12px;margin-top:8px}#group[hidden]{display:none}#group h2{color:#3a2416;font-size:1.05rem;margin:10px 0 6px}#group p{margin:4px 0}
+#group label{display:block;margin:6px 0 2px;font-weight:700}#group select{width:100%;padding:10px;border-radius:10px;border:2px solid #c98a52;font:inherit;background:#fff;color:#3a2416}
+#group button{background:#2f6b45;color:#fff;border-radius:999px}#group button.alt{background:#fff;color:#2f6b45;border:2px solid #2f6b45}
+.row{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid #e3cfa9;padding:6px 0}.row small{display:block}.row div:last-child{display:flex;gap:6px;flex:none}
 </style></head><body><main>
 <h1>Windowsill</h1><p class="practice">Practice mock: made up family. Nothing is sent or saved.</p>
 <svg id="street" viewBox="0 0 400 532" role="img" aria-label="A family street at the corner of Chambers Lane and Harris Boulevard. Use the walk buttons below."></svg>
@@ -26,6 +31,8 @@ dialog{border:14px solid #e7b47a;border-radius:20px;background:#232d50;color:#fd
 <div id="go" role="group" aria-label="Walk to"></div>
 <button id="phone" aria-expanded="false" aria-controls="pick">📹 Call someone (pretend)</button>
 <div id="pick" hidden></div>
+<button id="fam" aria-expanded="false" aria-controls="group">👪 Family group (pretend)</button>
+<div id="group" hidden></div>
 <button id="open" aria-expanded="false" aria-controls="win">🪟 My window</button>
 <div id="win" hidden><h2>How I feel</h2><div class="grid" id="feel" role="group" aria-label="How I feel"></div>
 <h2>My windowsill shows</h2><div class="grid" id="mine" role="group" aria-label="My windowsill shows"></div></div></div>
@@ -106,6 +113,25 @@ ring(h)}
 function ring(h){call(h)}
 $('#phone').onclick=()=>{const p=$('#pick');p.hidden=!p.hidden;$('#phone').setAttribute('aria-expanded',String(!p.hidden));if(p.hidden)return;p.replaceChildren();
 for(const h of HOMES){if(h===mine)continue;const b=el('button',MOODS[h.mood].icon+' '+h.name);b.append(el('small',quiet(h)?why(h)+': leave a note':h.mood==='sick'?'not feeling well: call gently':'ready to chat'));b.onclick=()=>{p.hidden=true;$('#phone').setAttribute('aria-expanded','false');tryCall(h)};p.append(b)}p.scrollIntoView({block:'nearest'})};
+
+const members=[['You','Porch Keeper'],['Grandma Bea','Porch Helper and backup Keeper'],['Uncle Ray','Neighbor'],['Aunt Jo','Neighbor'],['Mama','Neighbor'],['Cousin Lee','Neighbor']];
+let asks=[],said='';
+function btn(t,fn,alt){const b=el('button',t);if(alt)b.className='alt';b.onclick=fn;return b}
+function row(name,sub,...bs){const r=el('div');r.className='row';const a=el('div');a.append(el('strong',name),el('small',sub));const c=el('div');c.append(...bs);r.append(a,c);return r}
+function pickOne(id,label,opts){const l=el('label',label);l.htmlFor=id;const s=el('select');s.id=id;for(const t of opts)s.append(el('option',t));return[l,s]}
+function group(){const g=$('#group');g.replaceChildren(el('p','Made up people. Nothing is sent or saved.'));
+g.append(el('h2','Ask to join'),el('p','Nia (made up) wants in. Nothing inside shows until a leader says yes.'));
+const[l1,s1]=pickOne('rel','I am their',['niece','nephew','daughter','son','cousin','grandchild','friend of the family']);
+const[l2,s2]=pickOne('via','Related to',members.slice(1).map(m=>m[0]));
+g.append(l1,s1,l2,s2);
+g.append(btn('Ask to join',()=>{if(members.some(m=>m[0]==='Nia')){said='Nia is already in the group.'}else{asks=[['Nia',s1.value+' of '+s2.value]];said='Sent to the Keeper and Helpers. Waiting.'}group()}));
+if(said){const p=el('p',said);p.setAttribute('role','status');g.append(p)}
+g.append(el('h2','Waiting for your yes'));
+if(!asks.length)g.append(el('p','No one is waiting.'));
+for(const[n,how]of asks)g.append(row(n,'Says: '+how,btn('Approve',()=>{members.push([n,'Neighbor']);asks=[];said=n+' is approved.';group()}),btn('No',()=>{asks=[];said=n+' was not approved.';group()},true)));
+g.append(el('h2','Who is in'),el('p','You are the Porch Keeper here. Neighbors can invite; only the Keeper and Helpers approve or remove.'));
+members.forEach(([n,role],i)=>{g.append(i<2?row(n,role):row(n,role,btn('Remove',()=>{members.splice(i,1);said=n+' was removed.';group()},true)))})}
+$('#fam').onclick=()=>{const g=$('#group');g.hidden=!g.hidden;$('#fam').setAttribute('aria-expanded',String(!g.hidden));if(!g.hidden){group();g.scrollIntoView({block:'start'})}};
 function call(h){$('#who').textContent='Video call with '+h.name;face(h,$('#them'));face(mine,$('#you'));$('#call').showModal()}
 for(const k of['free','game','rest','quiet']){const b=el('button',STATUS[k].icon+' '+STATUS[k].text);b.dataset.s=k;b.onclick=()=>{mine.st=k;sills()};$('#mine').append(b)}
 function feel(){mine.label.textContent=MOODS[mine.mood].icon+' '+mine.name;me.replaceChildren();blob(mine,me);if(mine.chip)face(mine,mine.chip);for(const b of $('#feel').children)b.setAttribute('aria-pressed',String(b.dataset.m===mine.mood))}
