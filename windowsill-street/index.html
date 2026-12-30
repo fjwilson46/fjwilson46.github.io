@@ -24,6 +24,10 @@ dialog{border:14px solid #e7b47a;border-radius:20px;background:#232d50;color:#fd
 #group label{display:block;margin:6px 0 2px;font-weight:700}#group select{width:100%;padding:10px;border-radius:10px;border:2px solid #c98a52;font:inherit;background:#fff;color:#3a2416}
 #group button{background:#2f6b45;color:#fff;border-radius:999px}#group button.alt{background:#fff;color:#2f6b45;border:2px solid #2f6b45}
 .row{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid #e3cfa9;padding:6px 0}.row small{display:block}.row div:last-child{display:flex;gap:6px;flex:none}
+#whr{width:100%;background:#fff6e4;color:#3a2416;border-radius:999px;margin-top:8px}
+#where{background:#fff6e4;color:#3a2416;border-radius:16px;padding:12px;margin-top:8px}#where[hidden]{display:none}#where p{margin:6px 0 0}
+#where label{display:block;margin:6px 0 2px;font-weight:700}#where select,#where input{box-sizing:border-box;width:100%;padding:10px;border-radius:10px;border:2px solid #c98a52;font:inherit;background:#fff;color:#3a2416}
+#where button{background:#2f6b45;color:#fff;border-radius:999px;width:100%;margin-top:8px}#where button.alt{background:#fff;color:#2f6b45;border:2px solid #2f6b45}
 </style></head><body><main>
 <h1>Windowsill</h1><p class="practice">Practice mock: made up family. Nothing is sent or saved.</p>
 <svg id="street" viewBox="0 0 400 532" role="img" aria-label="A family street at the corner of Chambers Lane and Harris Boulevard. Use the walk buttons below."></svg>
@@ -33,6 +37,8 @@ dialog{border:14px solid #e7b47a;border-radius:20px;background:#232d50;color:#fd
 <div id="pick" hidden></div>
 <button id="fam" aria-expanded="false" aria-controls="group">👪 Family group (pretend)</button>
 <div id="group" hidden></div>
+<button id="whr" aria-expanded="false" aria-controls="where">📍 Where I'm at</button>
+<div id="where" hidden></div>
 <button id="open" aria-expanded="false" aria-controls="win">🪟 My window</button>
 <div id="win" hidden><h2>How I feel</h2><div class="grid" id="feel" role="group" aria-label="How I feel"></div>
 <h2>My windowsill shows</h2><div class="grid" id="mine" role="group" aria-label="My windowsill shows"></div></div></div>
@@ -67,7 +73,8 @@ else sv('path',{d:'M-3-19q3 2.5 6 0',...ink},g)}}
 function blob(p,g){sv('ellipse',{cx:0,cy:2,rx:15,ry:5,fill:'#0005'},g);
 for(const x of[-7,7])sv('ellipse',{cx:x,cy:0,rx:6,ry:4,fill:'#3a2a3f'},g);
 const d='M0-42C14-42 17-26 17-14C17-3 9 0 0 0C-9 0-17-3-17-14C-17-26-14-42 0-42Z';
-sv('path',{d,fill:p.body,stroke:'#fff8ea','stroke-width':1.6},g);
+sv('path',{d,fill:p.kit?p.kit[0]:p.body,stroke:'#fff8ea','stroke-width':1.6},g);
+if(p.kit)for(const y of[-13,-7])sv('rect',{x:-15.5,y,width:31,height:3,fill:p.kit[1]},g);
 sv('ellipse',{cx:0,cy:-24,rx:11,ry:10,fill:p.skin},g);
 mood(p.mood,g);
 sv('path',{d,fill:'url(#shine)'},g);
@@ -90,7 +97,8 @@ function card(title,lines,label,fn){const c=$('#card'),a=document.activeElement,
 function reset(){for(const h of HOMES){h.door.setAttribute('opacity',0)}}
 function walk(h){from=document.activeElement;cancelAnimationFrame(timer);reset();target=h;
 const end=door(h),path=[{x:200,y:at.y},{x:200,y:end.y},end];
-const arrive=()=>{if(h===mine){card('My house',['You are home.']);return}card(h.name,['Feeling: '+MOODS[h.mood].text+'.','Windowsill says: '+STATUS[h.st].text+'.'],'Knock on the door',()=>knock(h))};
+const arrive=()=>{if(h===mine){card('My house',[mine.place?'Your family sees: '+mine.place.label+'.':'You are home.']);return}
+if(h.place){card(h.name+' is out',['📍 '+h.place.label+(h.place.note?'. '+h.place.note:'')],'💌 Leave a note',()=>note(h));const v=el('button','📹 Video call (pretend)');v.onclick=()=>tryCall(h);$('#card').append(v);return}card(h.name,['Feeling: '+MOODS[h.mood].text+'.','Windowsill says: '+STATUS[h.st].text+'.'],'Knock on the door',()=>knock(h))};
 if(still){place(end);arrive();return}
 card('Walking to '+h.name,['A few steps down the street.']);
 let last=performance.now();const step=now=>{const d=Math.min(now-last,50)*.22;last=now;const to=path[0],dx=to.x-at.x,dy=to.y-at.y,dist=Math.hypot(dx,dy);
@@ -113,7 +121,7 @@ if(h.mood==='sick'){card(h.name+' is not feeling well',['Call gently, or just le
 ring(h)}
 function ring(h){call(h)}
 $('#phone').onclick=()=>{const p=$('#pick');p.hidden=!p.hidden;$('#phone').setAttribute('aria-expanded',String(!p.hidden));if(p.hidden)return;p.replaceChildren();
-for(const h of HOMES){if(h===mine)continue;const b=el('button',MOODS[h.mood].icon+' '+h.name);b.append(el('small',quiet(h)?why(h)+': leave a note':h.mood==='sick'?'not feeling well: call gently':'ready to chat'));b.onclick=()=>{p.hidden=true;$('#phone').setAttribute('aria-expanded','false');from=$('#phone');from.focus({preventScroll:true});tryCall(h)};p.append(b)}p.scrollIntoView({block:'nearest'})};
+for(const h of HOMES){if(h===mine)continue;const b=el('button',MOODS[h.mood].icon+' '+h.name);b.append(el('small',(h.place?'out: '+h.place.label+'. ':'')+(quiet(h)?why(h)+': leave a note':h.mood==='sick'?'not feeling well: call gently':'ready to chat')));b.onclick=()=>{p.hidden=true;$('#phone').setAttribute('aria-expanded','false');from=$('#phone');from.focus({preventScroll:true});tryCall(h)};p.append(b)}p.scrollIntoView({block:'nearest'})};
 
 const members=[['You','Porch Keeper'],['Grandma Bea','Porch Helper and backup Keeper'],['Uncle Ray','Neighbor'],['Aunt Jo','Neighbor'],['Mama','Neighbor'],['Cousin Lee','Neighbor']];
 let asks=[],said='';
@@ -140,4 +148,25 @@ for(const k of['free','game','rest','quiet']){const b=el('button',STATUS[k].icon
 function feel(){mine.label.textContent=MOODS[mine.mood].icon+' '+mine.name;me.replaceChildren();blob(mine,me);if(mine.chip)face(mine,mine.chip);for(const b of $('#feel').children)b.setAttribute('aria-pressed',String(b.dataset.m===mine.mood))}
 for(const k in MOODS){const b=el('button',MOODS[k].icon+' '+MOODS[k].text);b.dataset.m=k;b.onclick=()=>{mine.mood=k;feel();$('#street').scrollIntoView({block:'nearest'})};$('#feel').append(b)}
 feel();sills();place(at);
+const PLACES={'Pro games':[['Mavericks game','🏀','#00538c','#b8c4ca'],['Stars game','🏒','#006847','#c7c9c7'],['Cowboys game','🏈','#041e42','#c5ccd3'],['Rangers game','⚾','#003278','#c0111f'],['Spurs game','🏀','#111111','#c4ced4'],['Texans game','🏈','#03202f','#a71930'],['Astros game','⚾','#002d62','#eb6e1f']],
+'College games':[['TCU game','🎓','#4d1979','#ffffff'],['SMU game','🎓','#cc0035','#354ca1'],['UNT game','🎓','#00853e','#ffffff'],['Texas game','🎓','#bf5700','#ffffff'],['UT San Antonio game','🎓','#0c2340','#f15a22'],['Texas Tech game','🎓','#cc0000','#111111']],
+'Around town':[['Stock Show and Rodeo','🤠'],['Mesquite Rodeo','🤠'],['WinStar','🎟️'],['Eating out','🍗'],['At school','🏫'],['At work','💼'],['Traveling','✈️'],['Somewhere else','📍']]};
+function tag(h){if(h.tag)h.tag.remove();h.tag=null;if(!h.place)return;const s=h.place.icon+' '+h.place.label,w=Math.min(s.length*5.6+16,150),x=Math.max(2,Math.min(398-w,h.wx-w/2));
+const g=h.tag=sv('g',{},street);sv('rect',{x,y:h.wy+51,width:w,height:16,rx:8,fill:'#232d50',stroke:'#ffd36b','stroke-width':1.5},g);const t=sv('text',{x:x+w/2,y:h.wy+62.5,'text-anchor':'middle',fill:'#fff','font-size':10,'font-weight':700},g);t.textContent=s;g.onclick=()=>walk(h)}
+function wear(){me.replaceChildren();blob(mine,me);if(mine.chip)face(mine,mine.chip);tag(mine)}
+(function(){const p=$('#where'),mk=(t,id,label)=>{const l=el('label',label);l.htmlFor=id;const e=el(t);e.id=id;p.append(l,e);return e};
+const sel=mk('select','plc','Place');for(const g in PLACES){const og=document.createElement('optgroup');og.label=g;for(const x of PLACES[g]){const op=el('option',x[0]);op.value=x[0];og.append(op)}sel.append(og)}
+const kit=mk('select','kit','What I wear');
+const note=mk('input','evt','A few words (optional)');note.maxLength=30;note.placeholder='Home by 9';
+const all=Object.values(PLACES).flat(),found=()=>all.find(x=>x[0]===sel.value);
+sel.onchange=()=>{kit.replaceChildren();const c=found()[2];for(const[v,t]of(c?[['a','Team color 1'],['b','Team color 2'],['','My own clothes']]:[['','My own clothes']])){const op=el('option',t);op.value=v;kit.append(op)}};sel.onchange();
+const said=el('p','');said.setAttribute('role','status');
+const go=el('button','Show my family'),home=el('button',"I'm home");home.className='alt';
+go.onclick=()=>{const x=found(),words=note.value.trim();if(x[0]==='Somewhere else'&&!words){said.textContent='Type the place in the words box first.';return}
+mine.place={label:x[0]==='Somewhere else'?words:x[0],icon:x[1],note:x[0]==='Somewhere else'?'':words};mine.kit=kit.value?(kit.value==='a'?[x[2],x[3]]:[x[3],x[2]]):null;wear();said.textContent='Your family sees: '+mine.place.label+'. Pretend only. Nothing was sent.'};
+home.onclick=()=>{mine.place=mine.kit=null;note.value='';wear();said.textContent='You show as home.'};
+p.append(go,home,said,el('p','Only you choose this. No phone location is used. Plain colors only: not connected to any team or place. In the real app it would clear by itself.'))})();
+$('#whr').onclick=()=>{const p=$('#where');p.hidden=!p.hidden;$('#whr').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)p.scrollIntoView({block:'start'})};
+{const m=HOMES.find(h=>h.id==='mo');m.place={label:'TCU game',icon:'🎓',note:'Back after the fourth'};m.kit=['#4d1979','#ffffff'];m.face.replaceChildren();blob(m,m.face);face(m,m.chip);tag(m)}
+
 </script></body></html>
