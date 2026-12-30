@@ -15,6 +15,7 @@ button[aria-pressed=true]{background:#ffc95c}button:focus-visible{outline:4px so
 <svg id="street" viewBox="0 0 400 532" role="img" aria-label="A family street at the corner of Chambers Lane and Harris Boulevard. Use the walk buttons below."></svg>
 <div id="card" role="status"><p>Tap a house, or a button below, to walk over.</p></div>
 <h2>Walk to</h2><div class="grid" id="go"></div>
+<h2>How I feel</h2><div class="grid" id="feel" role="group" aria-label="How I feel"></div>
 <h2>My windowsill shows</h2><div class="grid" id="mine" role="group" aria-label="My windowsill shows"></div>
 </main><script>
 'use strict';
@@ -24,25 +25,31 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function sv(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e}
 function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
 const STATUS={free:{icon:'☕',text:'free to chat'},game:{icon:'🏈',text:'watching the game'},rest:{icon:'💤',text:'resting'},party:{icon:'🎈',text:'having a birthday'},quiet:{icon:'🌙',text:'not up for visitors'}};
+const MOODS={awake:{icon:'🙂',text:'awake'},sleep:{icon:'😴',text:'asleep'},sick:{icon:'🤒',text:'not feeling well'},happy:{icon:'😄',text:'super happy'}};
 const HOMES=[
-{id:'bea',name:'Grandma Bea',wx:70,wy:100,dx:150,dy:132,wall:'#c8553d',skin:'#6b4430',hair:'#d8d4cf',body:'#8a5aa6',st:'free',reply:'"Come in, baby. I just made tea."'},
-{id:'ray',name:'Uncle Ray',wx:276,wy:100,dx:354,dy:132,wall:'#3d6fa8',skin:'#8f5a3a',hair:'#1b1210',body:'#5b4bb0',st:'game',reply:'"Pull up a chair, it is the fourth quarter!"'},
-{id:'jo',name:'Aunt Jo',wx:70,wy:273,dx:144,dy:305,wall:'#7b5aa6',skin:'#c68a62',hair:'#3a2416',body:'#3f8f6b',st:'rest',reply:''},
-{id:'mo',name:'Mama',wx:283,wy:273,dx:359,dy:305,wall:'#3f8f6b',skin:'#a86f4a',hair:'#1b1210',body:'#c8553d',st:'free',reply:'"There you are. Sit with me a minute."'},
-{id:'lee',name:'Cousin Lee',wx:70,wy:455,dx:146,dy:487,wall:'#d69437',skin:'#f0c4a0',hair:'#7a3f1e',body:'#3d6fa8',st:'party',reply:'"You came for my birthday!"'},
-{id:'me',name:'My house',wx:281,wy:455,dx:352,dy:487,wall:'#6d7690',skin:'#8f5a3a',hair:'#1b1210',body:'#ffc95c',st:'free',reply:''}];
+{id:'bea',mood:'awake',name:'Grandma Bea',wx:70,wy:100,dx:150,dy:132,wall:'#c8553d',skin:'#6b4430',hair:'#d8d4cf',body:'#8a5aa6',st:'free',reply:'"Come in, baby. I just made tea."'},
+{id:'ray',mood:'sick',name:'Uncle Ray',wx:276,wy:100,dx:354,dy:132,wall:'#3d6fa8',skin:'#8f5a3a',hair:'#1b1210',body:'#5b4bb0',st:'game',reply:'"Got a little cold, but I am not missing this game."'},
+{id:'jo',mood:'sleep',name:'Aunt Jo',wx:70,wy:273,dx:144,dy:305,wall:'#7b5aa6',skin:'#c68a62',hair:'#3a2416',body:'#3f8f6b',st:'rest',reply:''},
+{id:'mo',mood:'happy',name:'Mama',wx:283,wy:273,dx:359,dy:305,wall:'#3f8f6b',skin:'#a86f4a',hair:'#1b1210',body:'#c8553d',st:'free',reply:'"There you are. Sit with me a minute."'},
+{id:'lee',mood:'happy',name:'Cousin Lee',wx:70,wy:455,dx:146,dy:487,wall:'#d69437',skin:'#f0c4a0',hair:'#7a3f1e',body:'#3d6fa8',st:'party',reply:'"You came for my birthday!"'},
+{id:'me',mood:'awake',name:'My house',wx:281,wy:455,dx:352,dy:487,wall:'#6d7690',skin:'#8f5a3a',hair:'#1b1210',body:'#ffc95c',st:'free',reply:''}];
 const street=$('#street');
 sv('image',{href:BG,x:0,y:0,width:400,height:532,preserveAspectRatio:'xMidYMid slice'},street);
 const defs=sv('defs',{},street),shine=sv('radialGradient',{id:'shine',cx:'35%',cy:'28%',r:'75%'},defs);
 sv('stop',{offset:0,'stop-color':'#fff','stop-opacity':.55},shine);sv('stop',{offset:.55,'stop-color':'#fff','stop-opacity':0},shine);sv('stop',{offset:1,'stop-color':'#000','stop-opacity':.28},shine);
+function mood(m,g){const ink={fill:'none',stroke:'#1d1210','stroke-width':1.6,'stroke-linecap':'round'};
+if(m==='sleep'){for(const x of[-4,4])sv('path',{d:`M${x-2.6}-25q2.6 2.6 5.2 0`,...ink},g);sv('circle',{cx:0,cy:-18,r:1.6,fill:'#1d1210'},g);const z=sv('text',{x:13,y:-38,'font-size':15,'font-weight':800,fill:'#fff',stroke:'#2b3f7a','stroke-width':3,'paint-order':'stroke'},g);z.textContent='z z'}
+else if(m==='happy'){for(const x of[-4,4])sv('path',{d:`M${x-2.6}-24q2.6-4 5.2 0`,...ink},g);sv('path',{d:'M-5-21q5 9 10 0Z',fill:'#7a1f2b',stroke:'#1d1210','stroke-width':1},g);for(const x of[-8,8])sv('circle',{cx:x,cy:-20,r:2.2,fill:'#ff7b7b',opacity:.7},g)}
+else{for(const x of[-4,4]){sv('ellipse',{cx:x,cy:-25,rx:2,ry:m==='sick'?1.4:2.8,fill:'#1d1210'},g);sv('circle',{cx:x+.7,cy:-26,r:.8,fill:'#fff'},g)}
+if(m==='sick'){sv('path',{d:'M-4-18q4-3 8 0',...ink},g);sv('path',{d:'M2-18L13-14',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},g);sv('circle',{cx:13,cy:-14,r:2.6,fill:'#e0393e'},g);sv('rect',{x:-9,y:-44,width:18,height:9,rx:4,fill:'#9fd8ff',stroke:'#2b3f7a','stroke-width':1.2},g)}
+else sv('path',{d:'M-3-19q3 2.5 6 0',...ink},g)}}
 // Original bean shaped avatar: outfit colored body, small round face, stubby feet
 function blob(p,g){sv('ellipse',{cx:0,cy:2,rx:15,ry:5,fill:'#0005'},g);
 for(const x of[-7,7])sv('ellipse',{cx:x,cy:0,rx:6,ry:4,fill:'#3a2a3f'},g);
 const d='M0-42C14-42 17-26 17-14C17-3 9 0 0 0C-9 0-17-3-17-14C-17-26-14-42 0-42Z';
 sv('path',{d,fill:p.body,stroke:'#fff8ea','stroke-width':1.6},g);
 sv('ellipse',{cx:0,cy:-24,rx:11,ry:10,fill:p.skin},g);
-for(const x of[-4,4]){sv('ellipse',{cx:x,cy:-25,rx:2,ry:2.8,fill:'#1d1210'},g);sv('circle',{cx:x+.7,cy:-26,r:.8,fill:'#fff'},g)}
-sv('path',{d:'M-3-19q3 2.5 6 0',fill:'none',stroke:'#1d1210','stroke-width':1.3,'stroke-linecap':'round'},g);
+mood(p.mood,g);
 sv('path',{d,fill:'url(#shine)'},g);
 sv('circle',{cx:0,cy:-44,r:4,fill:p.hair},g)}
 function sign(x,y,w,text){const g=sv('g',{},street);sv('rect',{x,y,width:w,height:18,rx:5,fill:'#2f6b45',stroke:'#fdf3df','stroke-width':1.5},g);const t=sv('text',{x:x+w/2,y:y+13,'text-anchor':'middle',fill:'#fdf3df','font-size':11,'font-weight':700},g);t.textContent=text}
@@ -50,28 +57,30 @@ sign(151,338,98,'Chambers Lane');sign(151,358,98,'Harris Blvd');
 for(const h of HOMES){const g=sv('g',{class:'home'},street);const{wx,wy,dx,dy}=h;
 sv('rect',{x:wx-48,y:wy-48,width:118,height:92,fill:'transparent'},g);
 h.door=sv('ellipse',{cx:dx,cy:dy-30,rx:13,ry:22,fill:'#ffe9a8',opacity:0},g);
-h.face=sv('g',{transform:`translate(${wx} ${wy+19}) scale(1.05)`},g);blob(h,h.face);h.face.style.display='none';
+h.face=sv('g',{transform:`translate(${wx+14} ${wy+19}) scale(1.05)`},g);blob(h,h.face);if(h.id==='me')h.face.style.display='none';
 sv('circle',{cx:wx-34,cy:wy-22,r:13,fill:'#fff8ea'},g);h.sill=sv('text',{x:wx-34,y:wy-17,'font-size':15,'text-anchor':'middle'},g);
-const w=h.name.length*7.2+14;sv('rect',{x:wx-w/2,y:wy+32,width:w,height:18,rx:9,fill:'#fff8ea'},g);const t=sv('text',{x:wx,y:wy+45,class:'lbl'},g);t.textContent=h.name;g.onclick=()=>walk(h)}
+const w=h.name.length*7.2+34;sv('rect',{x:wx-w/2,y:wy+32,width:w,height:18,rx:9,fill:'#fff8ea'},g);const t=sv('text',{x:wx,y:wy+45,class:'lbl'},g);t.textContent=MOODS[h.mood].icon+' '+h.name;h.label=t;g.onclick=()=>walk(h)}
 const mine=HOMES[5];
 const me=sv('g',{},street);blob(mine,me);
 const door=h=>({x:h.dx,y:h.dy+10});
 let at=door(mine),timer=0,target=null;
 function place(p){at=p;me.setAttribute('transform',`translate(${p.x} ${p.y})`)}
 function card(title,lines,label,fn){const c=$('#card');c.replaceChildren(el('h2',title),...lines.map(t=>el('p',t)));if(label){const b=el('button',label);b.onclick=fn;c.append(b);b.focus({preventScroll:true})}}
-function reset(){for(const h of HOMES){h.face.style.display='none';h.door.setAttribute('opacity',0)}}
+function reset(){for(const h of HOMES){h.door.setAttribute('opacity',0)}}
 function walk(h){cancelAnimationFrame(timer);reset();target=h;
 const end=door(h),path=[{x:200,y:at.y},{x:200,y:end.y},end];
-const arrive=()=>{if(h===mine){card('My house',['You are home.']);return}card(h.name,['Their windowsill says: '+STATUS[h.st].text+'.'],'Knock on the door',()=>knock(h))};
+const arrive=()=>{if(h===mine){card('My house',['You are home.']);return}card(h.name,['Feeling: '+MOODS[h.mood].text+'.','Windowsill says: '+STATUS[h.st].text+'.'],'Knock on the door',()=>knock(h))};
 if(still){place(end);arrive();return}
 card('Walking to '+h.name,['A few steps down the street.']);
 let last=performance.now();const step=now=>{const d=Math.min(now-last,50)*.22;last=now;const to=path[0],dx=to.x-at.x,dy=to.y-at.y,dist=Math.hypot(dx,dy);
 if(dist<=d){place(to);path.shift()}else place({x:at.x+dx/dist*d,y:at.y+dy/dist*d});
 if(path.length)timer=requestAnimationFrame(step);else arrive()};timer=requestAnimationFrame(step)}
-function knock(h){if(h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. Your knock waits on their windowsill. No pressure.'],'Walk home',()=>walk(mine));return}
-h.door.setAttribute('opacity',.75);h.face.style.display='';card(h.name+' opened the door',['Knock, knock.',h.reply,'Practice reply. Nothing was sent.'],'Walk home',()=>walk(mine))}
+function knock(h){if(h.mood==='sleep'||h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. Your knock waits on their windowsill. No pressure.'],'Walk home',()=>walk(mine));return}
+h.door.setAttribute('opacity',.75);card(h.name+' opened the door',['Knock, knock.',h.reply,'Practice reply. Nothing was sent.'],'Walk home',()=>walk(mine))}
 function sills(){for(const h of HOMES)h.sill.textContent=STATUS[h.st].icon;for(const b of $('#mine').children)b.setAttribute('aria-pressed',String(b.dataset.s===mine.st))}
 for(const h of HOMES){const b=el('button',h===mine?'Home':h.name);b.onclick=()=>{street.scrollIntoView({block:'nearest'});walk(h)};$('#go').append(b)}
 for(const k of['free','game','rest','quiet']){const b=el('button',STATUS[k].icon+' '+STATUS[k].text);b.dataset.s=k;b.onclick=()=>{mine.st=k;sills()};$('#mine').append(b)}
-sills();place(at);
+function feel(){mine.label.textContent=MOODS[mine.mood].icon+' '+mine.name;me.replaceChildren();blob(mine,me);for(const b of $('#feel').children)b.setAttribute('aria-pressed',String(b.dataset.m===mine.mood))}
+for(const k in MOODS){const b=el('button',MOODS[k].icon+' '+MOODS[k].text);b.dataset.m=k;b.onclick=()=>{mine.mood=k;feel();$('#street').scrollIntoView({block:'nearest'})};$('#feel').append(b)}
+feel();sills();place(at);
 </script></body></html>
