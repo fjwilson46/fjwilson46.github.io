@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Windowsill street (mock)</title><style>
-*{box-sizing:border-box}body{margin:0;background:#141b33;color:#fdf3df;font:18px/1.4 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:10px 10px 30px}
+*{box-sizing:border-box}body{margin:0;background:#141b33;color:#fdf3df;font:1.125rem/1.4 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:10px 10px 30px}
 h1{font:700 1.6rem Georgia,serif;margin:0}h2{font:700 1.15rem Georgia,serif;margin:14px 0 6px}p{margin:4px 0}
 .practice{border:2px dashed #ffc95c;border-radius:12px;padding:5px 10px;font-size:.85rem;font-weight:700}
 svg{width:100%;height:auto;display:block;border-radius:18px;margin:8px 0}
@@ -28,6 +28,7 @@ dialog{border:14px solid #e7b47a;border-radius:20px;background:#232d50;color:#fd
 #where{background:#fff6e4;color:#3a2416;border-radius:16px;padding:12px;margin-top:8px}#where[hidden]{display:none}#where p{margin:6px 0 0}
 #where label{display:block;margin:6px 0 2px;font-weight:700}#where select,#where input{box-sizing:border-box;width:100%;padding:10px;border-radius:10px;border:2px solid #c98a52;font:inherit;background:#fff;color:#3a2416}
 #where button{background:#2f6b45;color:#fff;border-radius:999px;width:100%;margin-top:8px}#where button.alt{background:#fff;color:#2f6b45;border:2px solid #2f6b45}
+#go{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:23em){#go{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><main>
 <h1>Windowsill</h1><p class="practice">Practice mock: made up family. Nothing is sent or saved.</p>
 <svg id="street" viewBox="0 0 400 532" role="img" aria-label="A family street at the corner of Chambers Lane and Harris Boulevard. Use the walk buttons below."></svg>
@@ -153,7 +154,8 @@ const PLACES={'Pro games':[['Mavericks game','🏀','#00538c','#b8c4ca'],['Stars
 'Around town':[['Stock Show and Rodeo','🤠'],['Mesquite Rodeo','🤠'],['WinStar','🎟️'],['Eating out','🍗'],['At school','🏫'],['At work','💼'],['Traveling','✈️'],['Somewhere else','📍']]};
 function tag(h){if(h.tag)h.tag.remove();h.tag=null;if(!h.place)return;const s=h.place.icon+' '+h.place.label,w=Math.min(s.length*5.6+16,150),x=Math.max(2,Math.min(398-w,h.wx-w/2));
 const g=h.tag=sv('g',{},street);sv('rect',{x,y:h.wy+51,width:w,height:16,rx:8,fill:'#232d50',stroke:'#ffd36b','stroke-width':1.5},g);const t=sv('text',{x:x+w/2,y:h.wy+62.5,'text-anchor':'middle',fill:'#fff','font-size':10,'font-weight':700},g);t.textContent=s;g.onclick=()=>walk(h)}
-function wear(){me.replaceChildren();blob(mine,me);if(mine.chip)face(mine,mine.chip);tag(mine)}
+function wear(){me.replaceChildren();blob(mine,me);if(mine.chip)face(mine,mine.chip);tag(mine);
+const t=$('#card h2');if(t&&t.textContent==='My house')card('My house',[mine.place?'Your family sees: '+mine.place.label+'.':'You are home.'])}
 (function(){const p=$('#where'),mk=(t,id,label)=>{const l=el('label',label);l.htmlFor=id;const e=el(t);e.id=id;p.append(l,e);return e};
 const sel=mk('select','plc','Place');for(const g in PLACES){const og=document.createElement('optgroup');og.label=g;for(const x of PLACES[g]){const op=el('option',x[0]);op.value=x[0];og.append(op)}sel.append(og)}
 const kit=mk('select','kit','What I wear');
