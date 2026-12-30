@@ -17,11 +17,15 @@ button[aria-pressed=true]{background:#ffc95c}button:focus-visible{outline:4px so
 #open{width:100%;background:#fff6e4;color:#3a2416;border-radius:999px;margin-top:8px}#win h2{font-size:1rem;color:#fff6e4}#win .grid button{background:#fff6e4;font-size:.9rem;border-radius:999px}#win .grid button[aria-pressed=true]{background:#ffd36b;box-shadow:0 0 0 3px #2f6b45}
 dialog{border:14px solid #e7b47a;border-radius:20px;background:#232d50;color:#fdf3df;width:min(92vw,360px);text-align:center;padding:14px}dialog::backdrop{background:#000b}
 #them{width:200px;height:220px;display:block;margin:auto;background:radial-gradient(#ffe9a8,#c98a52);border-radius:16px}#you{width:80px;height:90px;display:block;margin:-60px 6px 0 auto;background:#fff3d6;border:3px solid #fff;border-radius:12px;position:relative}#end{background:#c0392b;color:#fff;width:100%;margin-top:10px}
+#phone,#open{width:100%;background:#fff6e4;color:#3a2416;border-radius:999px;margin-top:8px}#phone{background:#2f6b45;color:#fff}
+#pick{display:grid;gap:6px;margin-top:8px}#pick[hidden]{display:none}#pick button{background:#fff6e4;color:#3a2416;border-radius:14px;text-align:left;padding:10px 12px}#pick small{display:block;font-weight:400}
 </style></head><body><main>
 <h1>Windowsill</h1><p class="practice">Practice mock: made up family. Nothing is sent or saved.</p>
 <svg id="street" viewBox="0 0 400 532" role="img" aria-label="A family street at the corner of Chambers Lane and Harris Boulevard. Use the walk buttons below."></svg>
 <div id="dock"><div id="card" role="status"><p>Tap a face or a house to walk over.</p></div>
 <div id="go" role="group" aria-label="Walk to"></div>
+<button id="phone" aria-expanded="false" aria-controls="pick">📹 Call someone (pretend)</button>
+<div id="pick" hidden></div>
 <button id="open" aria-expanded="false" aria-controls="win">🪟 My window</button>
 <div id="win" hidden><h2>How I feel</h2><div class="grid" id="feel" role="group" aria-label="How I feel"></div>
 <h2>My windowsill shows</h2><div class="grid" id="mine" role="group" aria-label="My windowsill shows"></div></div></div>
@@ -84,14 +88,24 @@ card('Walking to '+h.name,['A few steps down the street.']);
 let last=performance.now();const step=now=>{const d=Math.min(now-last,50)*.22;last=now;const to=path[0],dx=to.x-at.x,dy=to.y-at.y,dist=Math.hypot(dx,dy);
 if(dist<=d){place(to);path.shift()}else place({x:at.x+dx/dist*d,y:at.y+dy/dist*d});
 if(path.length)timer=requestAnimationFrame(step);else arrive()};timer=requestAnimationFrame(step)}
-function knock(h){if(h.mood==='sleep'||h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. Your knock waits on their windowsill. No pressure.'],'Walk home',()=>walk(mine));return}
-h.door.setAttribute('opacity',.75);card(h.name+' opened the door',['Knock, knock.',h.reply,'Practice reply. Nothing was sent.'],'Walk home',()=>walk(mine));const v=el('button','📹 Video call (pretend)');v.onclick=()=>call(h);$('#card').append(v)}
+function knock(h){if(h.mood==='sleep'||h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. Your knock waits on their windowsill. No pressure.'],'Walk home',()=>walk(mine));const n=el('button','💌 Leave a note');n.onclick=()=>note(h);$('#card').append(n);return}
+h.door.setAttribute('opacity',.75);card(h.name+' opened the door',['Knock, knock.',h.reply,'Practice reply. Nothing was sent.'],'Walk home',()=>walk(mine));const v=el('button','📹 Video call (pretend)');v.onclick=()=>tryCall(h);$('#card').append(v)}
 function sills(){for(const h of HOMES)h.sill.textContent=STATUS[h.st].icon;for(const b of $('#mine').children)b.setAttribute('aria-pressed',String(b.dataset.s===mine.st))}
 function face(h,svg){svg.replaceChildren();blob(h,sv('g',{},svg))}
 const SHORT={bea:'Grandma',ray:'Ray',jo:'Jo',mo:'Mama',lee:'Lee',me:'Home'};
 for(const h of HOMES){const b=el('button'),s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','-22 -50 44 54');s.setAttribute('aria-hidden','true');face(h,s);h.chip=s;b.append(s,el('span',SHORT[h.id]));b.setAttribute('aria-label','Walk to '+h.name);b.dataset.n=h.name;b.onclick=()=>{street.scrollIntoView({block:'nearest'});walk(h)};$('#go').append(b)}
 $('#open').onclick=()=>{const w=$('#win');w.hidden=!w.hidden;$('#open').setAttribute('aria-expanded',String(!w.hidden));if(!w.hidden)w.scrollIntoView({block:'nearest'})};
 $('#end').onclick=()=>$('#call').close();
+function quiet(h){return h.mood==='sleep'||h.st==='rest'||h.st==='quiet'}
+function why(h){return h.mood==='sleep'?'asleep':h.st==='rest'?'resting':'not up for visitors'}
+function note(h){const t='💌';if(!h.note){h.note=sv('text',{x:h.wx-34,y:h.wy+10,'font-size':18},street);h.note.textContent=t}card('Note left for '+h.name,['It waits on their windowsill. No pressure.','Pretend note. Nothing was sent.'],'Done',()=>{$('#card').replaceChildren(el('p','Tap a face or a house to walk over.'))})}
+function tryCall(h){const show=()=>$('#card').scrollIntoView({block:'nearest'});
+if(quiet(h)){card(h.name+' is '+why(h),['Their phone will not ring. Leave a note instead?'],'Leave a note',()=>note(h));show();return}
+if(h.mood==='sick'){card(h.name+' is not feeling well',['Call gently, or just leave a note.'],'Call gently',()=>ring(h));const n=el('button','Leave a note');n.onclick=()=>note(h);$('#card').append(n);show();return}
+ring(h)}
+function ring(h){call(h)}
+$('#phone').onclick=()=>{const p=$('#pick');p.hidden=!p.hidden;$('#phone').setAttribute('aria-expanded',String(!p.hidden));if(p.hidden)return;p.replaceChildren();
+for(const h of HOMES){if(h===mine)continue;const b=el('button',MOODS[h.mood].icon+' '+h.name);b.append(el('small',quiet(h)?why(h)+': leave a note':h.mood==='sick'?'not feeling well: call gently':'ready to chat'));b.onclick=()=>{p.hidden=true;$('#phone').setAttribute('aria-expanded','false');tryCall(h)};p.append(b)}p.scrollIntoView({block:'nearest'})};
 function call(h){$('#who').textContent='Video call with '+h.name;face(h,$('#them'));face(mine,$('#you'));$('#call').showModal()}
 for(const k of['free','game','rest','quiet']){const b=el('button',STATUS[k].icon+' '+STATUS[k].text);b.dataset.s=k;b.onclick=()=>{mine.st=k;sills()};$('#mine').append(b)}
 function feel(){mine.label.textContent=MOODS[mine.mood].icon+' '+mine.name;me.replaceChildren();blob(mine,me);if(mine.chip)face(mine,mine.chip);for(const b of $('#feel').children)b.setAttribute('aria-pressed',String(b.dataset.m===mine.mood))}
