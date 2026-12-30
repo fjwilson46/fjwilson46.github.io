@@ -85,9 +85,10 @@ const me=sv('g',{},street);blob(mine,me);
 const door=h=>({x:h.dx,y:h.dy+10});
 let at=door(mine),timer=0,target=null;
 function place(p){at=p;me.setAttribute('transform',`translate(${p.x} ${p.y})`)}
-function card(title,lines,label,fn){const c=$('#card');c.replaceChildren(el('h2',title),...lines.map(t=>el('p',t)));if(label){const b=el('button',label);b.onclick=fn;c.append(b);b.focus({preventScroll:true})}}
+let from=null;
+function card(title,lines,label,fn){const c=$('#card'),a=document.activeElement,ours=a===document.body||a===from||c.contains(a),inside=c.contains(a);c.tabIndex=-1;c.replaceChildren(el('h2',title),...lines.map(t=>el('p',t)));if(label){const b=el('button',label);b.onclick=fn;c.append(b);if(ours)b.focus({preventScroll:true})}else if(inside)c.focus({preventScroll:true})}
 function reset(){for(const h of HOMES){h.door.setAttribute('opacity',0)}}
-function walk(h){cancelAnimationFrame(timer);reset();target=h;
+function walk(h){from=document.activeElement;cancelAnimationFrame(timer);reset();target=h;
 const end=door(h),path=[{x:200,y:at.y},{x:200,y:end.y},end];
 const arrive=()=>{if(h===mine){card('My house',['You are home.']);return}card(h.name,['Feeling: '+MOODS[h.mood].text+'.','Windowsill says: '+STATUS[h.st].text+'.'],'Knock on the door',()=>knock(h))};
 if(still){place(end);arrive();return}
@@ -95,7 +96,7 @@ card('Walking to '+h.name,['A few steps down the street.']);
 let last=performance.now();const step=now=>{const d=Math.min(now-last,50)*.22;last=now;const to=path[0],dx=to.x-at.x,dy=to.y-at.y,dist=Math.hypot(dx,dy);
 if(dist<=d){place(to);path.shift()}else place({x:at.x+dx/dist*d,y:at.y+dy/dist*d});
 if(path.length)timer=requestAnimationFrame(step);else arrive()};timer=requestAnimationFrame(step)}
-function knock(h){if(h.mood==='sleep'||h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. Your knock waits on their windowsill. No pressure.'],'Walk home',()=>walk(mine));const n=el('button','💌 Leave a note');n.onclick=()=>note(h);$('#card').append(n);return}
+function knock(h){if(h.mood==='sleep'||h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. In the real app your knock would wait on their windowsill.','Pretend knock. Nothing was sent.'],'Walk home',()=>walk(mine));const n=el('button','💌 Leave a note');n.onclick=()=>note(h);$('#card').append(n);return}
 h.door.setAttribute('opacity',.75);card(h.name+' opened the door',['Knock, knock.',h.reply,'Practice reply. Nothing was sent.'],'Walk home',()=>walk(mine));const v=el('button','📹 Video call (pretend)');v.onclick=()=>tryCall(h);$('#card').append(v)}
 function sills(){for(const h of HOMES)h.sill.textContent=STATUS[h.st].icon;for(const b of $('#mine').children)b.setAttribute('aria-pressed',String(b.dataset.s===mine.st))}
 function face(h,svg){svg.replaceChildren();blob(h,sv('g',{},svg))}
@@ -105,32 +106,34 @@ $('#open').onclick=()=>{const w=$('#win');w.hidden=!w.hidden;$('#open').setAttri
 $('#end').onclick=()=>$('#call').close();
 function quiet(h){return h.mood==='sleep'||h.st==='rest'||h.st==='quiet'}
 function why(h){return h.mood==='sleep'?'asleep':h.st==='rest'?'resting':'not up for visitors'}
-function note(h){const t='💌';if(!h.note){h.note=sv('text',{x:h.wx-34,y:h.wy+10,'font-size':18},street);h.note.textContent=t}card('Note left for '+h.name,['It waits on their windowsill. No pressure.','Pretend note. Nothing was sent.'],'Done',()=>{$('#card').replaceChildren(el('p','Tap a face or a house to walk over.'))})}
+function note(h){const t='💌';if(!h.note){h.note=sv('text',{x:h.wx-34,y:h.wy+10,'font-size':18},street);h.note.textContent=t}card('Note left for '+h.name,['It waits on their windowsill. No pressure.','Pretend note. Nothing was sent.'],'Done',()=>{$('#card').replaceChildren(el('p','Tap a face or a house to walk over.'));$('#card').focus({preventScroll:true})})}
 function tryCall(h){const show=()=>$('#card').scrollIntoView({block:'nearest'});
 if(quiet(h)){card(h.name+' is '+why(h),['Their phone will not ring. Leave a note instead?'],'Leave a note',()=>note(h));show();return}
 if(h.mood==='sick'){card(h.name+' is not feeling well',['Call gently, or just leave a note.'],'Call gently',()=>ring(h));const n=el('button','Leave a note');n.onclick=()=>note(h);$('#card').append(n);show();return}
 ring(h)}
 function ring(h){call(h)}
 $('#phone').onclick=()=>{const p=$('#pick');p.hidden=!p.hidden;$('#phone').setAttribute('aria-expanded',String(!p.hidden));if(p.hidden)return;p.replaceChildren();
-for(const h of HOMES){if(h===mine)continue;const b=el('button',MOODS[h.mood].icon+' '+h.name);b.append(el('small',quiet(h)?why(h)+': leave a note':h.mood==='sick'?'not feeling well: call gently':'ready to chat'));b.onclick=()=>{p.hidden=true;$('#phone').setAttribute('aria-expanded','false');tryCall(h)};p.append(b)}p.scrollIntoView({block:'nearest'})};
+for(const h of HOMES){if(h===mine)continue;const b=el('button',MOODS[h.mood].icon+' '+h.name);b.append(el('small',quiet(h)?why(h)+': leave a note':h.mood==='sick'?'not feeling well: call gently':'ready to chat'));b.onclick=()=>{p.hidden=true;$('#phone').setAttribute('aria-expanded','false');from=$('#phone');from.focus({preventScroll:true});tryCall(h)};p.append(b)}p.scrollIntoView({block:'nearest'})};
 
 const members=[['You','Porch Keeper'],['Grandma Bea','Porch Helper and backup Keeper'],['Uncle Ray','Neighbor'],['Aunt Jo','Neighbor'],['Mama','Neighbor'],['Cousin Lee','Neighbor']];
 let asks=[],said='';
 function btn(t,fn,alt){const b=el('button',t);if(alt)b.className='alt';b.onclick=fn;return b}
+function head(id,t){const h=el('h2',t);h.id='h-'+id;h.tabIndex=-1;return h}
 function row(name,sub,...bs){const r=el('div');r.className='row';const a=el('div');a.append(el('strong',name),el('small',sub));const c=el('div');c.append(...bs);r.append(a,c);return r}
 function pickOne(id,label,opts){const l=el('label',label);l.htmlFor=id;const s=el('select');s.id=id;for(const t of opts)s.append(el('option',t));return[l,s]}
-function group(){const g=$('#group');g.replaceChildren(el('p','Made up people. Nothing is sent or saved.'));
-g.append(el('h2','Ask to join'),el('p','Nia (made up) wants in. Nothing inside shows until a leader says yes.'));
+function group(to){const g=$('#group'),inside=g.contains(document.activeElement);g.replaceChildren(el('p','Made up people. Nothing is sent or saved. This is a separate practice screen: it does not change the street.'));
+g.append(head('ask','Ask to join'),el('p','Nia (made up) wants in. Nothing inside shows until a leader says yes.'));
 const[l1,s1]=pickOne('rel','I am their',['niece','nephew','daughter','son','cousin','grandchild','friend of the family']);
 const[l2,s2]=pickOne('via','Related to',members.slice(1).map(m=>m[0]));
 g.append(l1,s1,l2,s2);
-g.append(btn('Ask to join',()=>{if(members.some(m=>m[0]==='Nia')){said='Nia is already in the group.'}else{asks=[['Nia',s1.value+' of '+s2.value]];said='Sent to the Keeper and Helpers. Waiting.'}group()}));
+g.append(btn('Ask to join',()=>{if(members.some(m=>m[0]==='Nia')){said='Nia is already in the group.'}else{asks=[['Nia',s1.value+' of '+s2.value]];said='Pretend request. Nothing was sent. In the real app the Keeper and Helpers would see it.'}group('ask')}));
 if(said){const p=el('p',said);p.setAttribute('role','status');g.append(p)}
-g.append(el('h2','Waiting for your yes'));
+g.append(head('wait','Waiting for your yes'));
 if(!asks.length)g.append(el('p','No one is waiting.'));
-for(const[n,how]of asks)g.append(row(n,'Says: '+how,btn('Approve',()=>{members.push([n,'Neighbor']);asks=[];said=n+' is approved.';group()}),btn('No',()=>{asks=[];said=n+' was not approved.';group()},true)));
-g.append(el('h2','Who is in'),el('p','You are the Porch Keeper here. Neighbors can invite; only the Keeper and Helpers approve or remove.'));
-members.forEach(([n,role],i)=>{g.append(i<2?row(n,role):row(n,role,btn('Remove',()=>{members.splice(i,1);said=n+' was removed.';group()},true)))})}
+for(const[n,how]of asks)g.append(row(n,'Says: '+how,btn('Approve',()=>{members.push([n,'Neighbor']);asks=[];said=n+' is approved.';group('wait')}),btn('No',()=>{asks=[];said=n+' was not approved.';group('wait')},true)));
+g.append(head('who','Who is in'),el('p','You are the Porch Keeper here. Neighbors can invite; only the Keeper and Helpers approve or remove.'));
+if(inside&&to)$('#h-'+to).focus({preventScroll:true});
+members.forEach(([n,role],i)=>{g.append(i<2?row(n,role):row(n,role,btn('Remove',()=>{members.splice(i,1);said=n+' was removed.';group('who')},true)))})}
 $('#fam').onclick=()=>{const g=$('#group');g.hidden=!g.hidden;$('#fam').setAttribute('aria-expanded',String(!g.hidden));if(!g.hidden){group();g.scrollIntoView({block:'start'})}};
 function call(h){$('#who').textContent='Video call with '+h.name;face(h,$('#them'));face(mine,$('#you'));$('#call').showModal()}
 for(const k of['free','game','rest','quiet']){const b=el('button',STATUS[k].icon+' '+STATUS[k].text);b.dataset.s=k;b.onclick=()=>{mine.st=k;sills()};$('#mine').append(b)}
