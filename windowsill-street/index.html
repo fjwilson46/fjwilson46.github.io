@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Windowsill street (mock)</title><style>
+*{box-sizing:border-box}body{margin:0;background:#141b33;color:#fdf3df;font:18px/1.4 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:10px 10px 30px}
+h1{font:700 1.6rem Georgia,serif;margin:0}h2{font:700 1.15rem Georgia,serif;margin:14px 0 6px}p{margin:4px 0}
+.practice{border:2px dashed #ffc95c;border-radius:12px;padding:5px 10px;font-size:.85rem;font-weight:700}
+svg{width:100%;height:auto;display:block;border-radius:18px;margin:8px 0}
+button{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:14px;padding:8px 12px;background:#fdf3df;color:#1f2a44;cursor:pointer}
+button[aria-pressed=true]{background:#ffc95c}button:focus-visible{outline:4px solid #ffb347;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#card{background:#232d50;border-radius:18px;padding:12px;min-height:7em}#card button{width:100%;margin-top:8px;background:#ffc95c}
+.home{cursor:pointer}.lbl{font:700 14px system-ui,sans-serif;text-anchor:middle;fill:#2b1c14}
+</style></head><body><main>
+<h1>Windowsill</h1><p class="practice">Practice mock: made up family. Nothing is sent or saved.</p>
+<svg id="street" viewBox="0 0 400 540" role="img" aria-label="A family street at the corner of Chambers Lane and Harris Boulevard. Use the walk buttons below."></svg>
+<div id="card" role="status"><p>Tap a house, or a button below, to walk over.</p></div>
+<h2>Walk to</h2><div class="grid" id="go"></div>
+<h2>My windowsill shows</h2><div class="grid" id="mine" role="group" aria-label="My windowsill shows"></div>
+</main><script>
+'use strict';
+const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function sv(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e}
+function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+const STATUS={free:{icon:'☕',text:'free to chat'},game:{icon:'🏈',text:'watching the game'},rest:{icon:'💤',text:'resting'},party:{icon:'🎈',text:'having a birthday'},quiet:{icon:'🌙',text:'not up for visitors'}};
+const HOMES=[
+{id:'bea',name:'Grandma Bea',x:70,y:70,wall:'#c8553d',skin:'#6b4430',hair:'#d8d4cf',body:'#8a5aa6',st:'free',reply:'"Come in, baby. I just made tea."'},
+{id:'ray',name:'Uncle Ray',x:230,y:50,wall:'#3d6fa8',skin:'#8f5a3a',hair:'#1b1210',body:'#5b4bb0',st:'game',reply:'"Pull up a chair, it is the fourth quarter!"'},
+{id:'jo',name:'Aunt Jo',x:30,y:230,wall:'#7b5aa6',skin:'#c68a62',hair:'#3a2416',body:'#3f8f6b',st:'rest',reply:''},
+{id:'mo',name:'Mama',x:270,y:230,wall:'#3f8f6b',skin:'#a86f4a',hair:'#1b1210',body:'#c8553d',st:'free',reply:'"There you are. Sit with me a minute."'},
+{id:'lee',name:'Cousin Lee',x:70,y:400,wall:'#d69437',skin:'#f0c4a0',hair:'#7a3f1e',body:'#3d6fa8',st:'party',reply:'"You came for my birthday!"'},
+{id:'me',name:'My house',x:230,y:400,wall:'#6d7690',skin:'#8f5a3a',hair:'#1b1210',body:'#ffc95c',st:'free',reply:''}];
+const street=$('#street');
+sv('rect',{width:400,height:540,fill:'#cfe0a8'},street);
+const road={fill:'none',stroke:'#e6d3a3','stroke-width':26,'stroke-linecap':'round','stroke-linejoin':'round'};
+sv('path',{d:'M200 70V500M120 170H280M80 330H320M120 500H280',...road},street);
+sv('circle',{cx:200,cy:250,r:30,fill:'#9cc177'},street);
+function sign(x,y,w,text){const g=sv('g',{},street);sv('rect',{x,y,width:w,height:22,rx:5,fill:'#2f6b45',stroke:'#fdf3df','stroke-width':2},g);const t=sv('text',{x:x+w/2,y:y+16,'text-anchor':'middle',fill:'#fdf3df','font-size':13,'font-weight':700},g);t.textContent=text}
+sign(141,296,118,'Chambers Lane');sign(141,320,118,'Harris Blvd');
+function blob(p,g){sv('ellipse',{cx:0,cy:2,rx:13,ry:4,fill:'#0003'},g);sv('path',{d:'M-12 0C-12-22 12-22 12 0Z',fill:p.body},g);sv('circle',{cx:0,cy:-24,r:11,fill:p.skin},g);sv('path',{d:'M-11-26C-11-40 11-40 11-26C4-32-4-32-11-26Z',fill:p.hair},g);for(const x of[-4,4])sv('circle',{cx:x,cy:-23,r:1.6,fill:'#1b1210'},g);sv('path',{d:'M-4-18q4 3 8 0',fill:'none',stroke:'#1b1210','stroke-width':1.4},g)}
+for(const h of HOMES){const g=sv('g',{class:'home'},street);const{x,y}=h;
+sv('path',{d:`M${x-6} ${y+22}L${x+50} ${y-18}L${x+106} ${y+22}Z`,fill:'#5a3a22'},g);sv('rect',{x,y:y+22,width:100,height:62,fill:h.wall},g);
+h.door=sv('rect',{x:x+66,y:y+40,width:24,height:44,rx:3,fill:'#3a2416'},g);
+sv('rect',{x:x+10,y:y+32,width:46,height:34,rx:3,fill:'#ffe9a8',stroke:'#fdf3df','stroke-width':3},g);
+h.face=sv('g',{transform:`translate(${x+33} ${y+66}) scale(.9)`},g);blob(h,h.face);h.face.style.display='none';
+sv('rect',{x:x+6,y:y+66,width:54,height:6,fill:'#fdf3df'},g);
+h.sill=sv('text',{x:x+20,y:y+66,'font-size':18,'text-anchor':'middle'},g);
+const t=sv('text',{x:x+50,y:y+99,class:'lbl'},g);t.textContent=h.name;g.onclick=()=>walk(h)}
+const mine=HOMES[5];
+const me=sv('g',{},street);blob(mine,me);
+const door=h=>({x:h.x+78,y:h.y+86});
+let at=door(mine),timer=0,target=null;
+function place(p){at=p;me.setAttribute('transform',`translate(${p.x} ${p.y})`)}
+function card(title,lines,label,fn){const c=$('#card');c.replaceChildren(el('h2',title),...lines.map(t=>el('p',t)));if(label){const b=el('button',label);b.onclick=fn;c.append(b);b.focus({preventScroll:true})}}
+function reset(){for(const h of HOMES){h.face.style.display='none';h.door.setAttribute('fill','#3a2416')}}
+function walk(h){cancelAnimationFrame(timer);reset();target=h;
+const end=door(h),path=[{x:200,y:at.y},{x:200,y:end.y},end];
+const arrive=()=>{if(h===mine){card('My house',['You are home.']);return}card(h.name,['Their windowsill says: '+STATUS[h.st].text+'.'],'Knock on the door',()=>knock(h))};
+if(still){place(end);arrive();return}
+card('Walking to '+h.name,['A few steps down the street.']);
+let last=performance.now();const step=now=>{const d=Math.min(now-last,50)*.22;last=now;const to=path[0],dx=to.x-at.x,dy=to.y-at.y,dist=Math.hypot(dx,dy);
+if(dist<=d){place(to);path.shift()}else place({x:at.x+dx/dist*d,y:at.y+dy/dist*d});
+if(path.length)timer=requestAnimationFrame(step);else arrive()};timer=requestAnimationFrame(step)}
+function knock(h){if(h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. Your knock waits on their windowsill. No pressure.'],'Walk home',()=>walk(mine));return}
+h.door.setAttribute('fill','#ffe9a8');h.face.style.display='';card(h.name+' opened the door',['Knock, knock.',h.reply,'Practice reply. Nothing was sent.'],'Walk home',()=>walk(mine))}
+function sills(){for(const h of HOMES)h.sill.textContent=STATUS[h.st].icon;for(const b of $('#mine').children)b.setAttribute('aria-pressed',String(b.dataset.s===mine.st))}
+for(const h of HOMES){const b=el('button',h===mine?'Home':h.name);b.onclick=()=>{street.scrollIntoView({block:'nearest'});walk(h)};$('#go').append(b)}
+for(const k of['free','game','rest','quiet']){const b=el('button',STATUS[k].icon+' '+STATUS[k].text);b.dataset.s=k;b.onclick=()=>{mine.st=k;sills()};$('#mine').append(b)}
+sills();place(at);
+</script></body></html>
