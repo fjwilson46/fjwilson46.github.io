@@ -78,6 +78,9 @@ sv('path',{d,fill:p.kit?p.kit[0]:p.body,stroke:'#fff8ea','stroke-width':1.6},g);
 if(p.kit)for(const y of[-13,-7])sv('rect',{x:-15.5,y,width:31,height:3,fill:p.kit[1]},g);
 sv('ellipse',{cx:0,cy:-24,rx:11,ry:10,fill:p.skin},g);
 mood(p.mood,g);
+if(p.cheek)for(const x of[-8,8])sv('circle',{cx:x,cy:-20,r:2.6,fill:p.cheek,opacity:.85},g);
+if(p.freckles)for(const[x,y]of[[-8,-22],[-6,-20],[-9,-19],[8,-22],[6,-20],[9,-19]])sv('circle',{cx:x,cy:y,r:.8,fill:'#3a1c10',opacity:.75},g);
+if(p.glasses){for(const x of[-4.6,4.6])sv('circle',{cx:x,cy:-25,r:4.2,fill:'none',stroke:'#14101c','stroke-width':1.3},g);sv('path',{d:'M-.6-25H.6',stroke:'#14101c','stroke-width':1.3},g)}
 sv('path',{d,fill:'url(#shine)'},g);
 sv('circle',{cx:0,cy:-44,r:4,fill:p.hair},g)}
 function sign(x,y,w,text){const g=sv('g',{},street);sv('rect',{x,y,width:w,height:18,rx:5,fill:'#2f6b45',stroke:'#fdf3df','stroke-width':1.5},g);const t=sv('text',{x:x+w/2,y:y+13,'text-anchor':'middle',fill:'#fdf3df','font-size':11,'font-weight':700},g);t.textContent=text}
@@ -186,6 +189,15 @@ $('#whr').onclick=()=>{const p=$('#where');p.hidden=!p.hidden;$('#whr').setAttri
 .walker svg{display:block;width:38px;height:66px;margin:0;animation:turn 18s steps(1) infinite}
 .walker .leg,.walker .arm{animation:step .6s ease-in-out infinite alternate;transform-origin:20px 44px}
 .walker .arm{transform-origin:20px 30px}.walker .b{animation-direction:alternate-reverse}
+#gate.tall{justify-content:flex-start;padding-top:0}#gate.tall .sign,#gate.tall .lane{display:none}
+#gate.tall .panel{border-radius:0;border-top:0;box-shadow:none;min-height:100vh}
+.mirror{position:sticky;top:0;z-index:1;background:#f0ddb8;border:4px solid #c98a52;border-radius:18px;display:flex;justify-content:center;padding:6px}
+.mirror svg{width:118px;height:145px;margin:0}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#gate .panel .picks button{min-width:46px;min-height:46px;padding:4px 10px;box-shadow:none;border:2px solid #c9b48c;color:#3a2416}
+#gate .panel .picks button.dot{width:46px;padding:0}
+#gate .panel .picks button[aria-pressed=true]{border:4px solid #2f6b45;outline:2px solid #fff;outline-offset:-6px}
+#look{width:100%;background:#fff6e4;color:#3a2416;border-radius:999px;margin-top:6px}
 @keyframes step{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
 @keyframes stroll{0%,100%{left:3%}50%{left:calc(97% - 38px)}}
 @keyframes turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
@@ -248,7 +260,7 @@ function lane(){const box=el('div','','lane');box.setAttribute('aria-hidden','tr
     sv('circle',{cx:23,cy:15,r:1.4,fill:'#1b1210'},svg);sv('circle',{cx:28,cy:15,r:1.4,fill:'#1b1210'},svg);line('M23 20Q26 22 28 19','#1b1210',1.3,'');
     w.style.animationDelay=svg.style.animationDelay=delay+'s';w.style.animationDuration=svg.style.animationDuration=secs+'s';box.append(w)});
   return box}
-function show(...nodes){clearTimeout(timer);const was=gate.classList.contains('lively');gate.classList.remove('screen');gate.hidden=false;street.hidden=true;
+function show(...nodes){clearTimeout(timer);const was=gate.classList.contains('lively');gate.classList.remove('screen','tall');gate.hidden=false;street.hidden=true;
   const lively=!nodes[0].classList.contains('logo');gate.classList.toggle('lively',lively);scene.hidden=birdsBtn.hidden=!lively;
   if(lively){const panel=el('div','','panel');panel.append(...nodes);gate.replaceChildren(el('div','Windowsill','sign'),lane(),panel);if(ctx)chirp()}else gate.replaceChildren(...nodes);
   void gate.offsetWidth;if(!was||!lively)gate.classList.add('screen');
@@ -293,17 +305,36 @@ function profile(){const mine=field('What does your family call you?',nick);mine
   const people=members.map((m,i)=>{const r=el('div','','person'),t=el('div');t.append(el('strong',i?m[0]:(nick||'You')),el('small',TIER[m[1]]+': '+m[1]));r.append(t);
     if(boss&&i){r.append(btn(m[1]==='Neighbor'?'Make Helper':'Make Neighbor',()=>{m[1]=m[1]==='Neighbor'?'Porch Helper':'Neighbor';profile()}));
       if(m[1]==='Porch Helper'){const h=btn('Hand over Keeper',()=>{if(h.dataset.sure){m[1]='Porch Keeper';members[0][1]='Porch Helper';profile()}else{h.dataset.sure=1;h.textContent='Tap again to hand over'}});r.append(h)}}return r});
-  show(el('h2','My profile'),el('p','You are '+TIER[role]+': '+role+'.'),mine,el('h3','Who is in my neighborhood'),
+  show(el('h2','My profile'),el('p','You are '+TIER[role]+': '+role+'.'),btn('🎨 Change my look',()=>{who='me';look(profile)}),mine,el('h3','Who is in my neighborhood'),
     el('p',boss?'Only people already in can be given a role.':'Only the Porch Keeper changes roles.'),...people,...inviteBox(profile),
     btn('Privacy',()=>privacy(profile)),btn('Sign out',signOn),btn('Back to my street',enter,'main'))}
 function join(){const who=field('Who are you related to',''),nick=field('What does your family call you?','');
   show(el('h2','Join with an invite'),note(),field('Invite code','FAMILY',true),nick,who,
   btn('Ask to join',()=>show(el('h2','Waiting for approval'),el('p','Pretend request. In the real app the Porch Keeper or a Helper would say yes or no.'),
   btn('Peek at the practice street',()=>{members[0][1]='Neighbor';const bea=members.find(m=>m[0]==='Grandma Bea');if(bea)bea[1]='Porch Keeper';enter()},'main'),btn('Back to sign on',signOn))),btn('Back',choose))}
+const SKINS=[['Deep','#4a2a1c'],['Brown','#6b4430'],['Warm brown','#8f5a3a'],['Tan','#a86f4a'],['Light tan','#c68a62'],['Light','#f0c4a0'],['Fair','#fbdcc2']];
+const COLORS=[['Red','#c8553d'],['Blue','#3d6fa8'],['Green','#3f8f6b'],['Gold','#ffc95c'],['Purple','#8a5aa6'],['Pink','#e27fa6'],['Teal','#2a9d9f'],['Charcoal','#3b3b46']];
+const TOPS=[['Black','#1b1210'],['Dark brown','#3a2416'],['Auburn','#7a3f1e'],['Blonde','#e5bd62'],['Silver','#d8d4cf'],['Blue','#3d6fa8'],['Pink','#e27fa6']];
+const CHEEKS=[['Natural',''],['Pink','#ff6f91'],['Coral','#ff7a4d'],['Plum','#9c3d6e']];
+let who='me';
+function redraw(h){h.face.replaceChildren();blob(h,h.face);face(h,h.chip);if(h===mine){me.replaceChildren();blob(mine,me)}}
+function choices(title,options,current,set,dots){const w=el('div'),row=el('div','','picks');row.setAttribute('role','group');row.setAttribute('aria-label',title);w.append(el('strong',title),row);
+  for(const[name,value]of options){const b=btn(dots&&value?'':name,()=>{set(value);for(const x of row.children)x.setAttribute('aria-pressed',x===b)},dots&&value?'dot':'');
+    if(dots&&value){b.style.background=value;b.setAttribute('aria-label',name);b.title=name}b.setAttribute('aria-pressed',value===current);row.append(b)}return w}
+function look(back){const h=HOMES.find(x=>x.id===who),box=el('div','','mirror'),svg=sv('svg',{viewBox:'-22 -52 44 58',role:'img','aria-label':'How this neighbor looks'},box);
+  const paint=()=>{face(h,svg);svg.querySelectorAll('[fill="url(#shine)"]').forEach(e=>e.remove())};paint();
+  const set=(key,value)=>{h[key]=value;paint();redraw(h)};
+  show(el('h2','Change the look'),box,
+    choices('Whose look',HOMES.map(x=>[x.id==='me'?'Me':x.name,x.id]),who,id=>{who=id;look(back);gate.querySelector('.picks [aria-pressed=true]').focus({preventScroll:true})}),
+    choices('Skin tone',SKINS,h.skin,v=>set('skin',v),true),choices('Blob color',COLORS,h.body,v=>{h.kit=null;set('body',v)},true),
+    choices('Top dot',TOPS,h.hair,v=>set('hair',v),true),choices('Cheeks',CHEEKS,h.cheek||'',v=>set('cheek',v),true),
+    choices('Freckles',[['Off',false],['On',true]],!!h.freckles,v=>set('freckles',v)),choices('Glasses',[['Off',false],['On',true]],!!h.glasses,v=>set('glasses',v)),
+    el('p','Practice only. In the real app each person changes only their own look.','practice'),btn('Done',back,'main'));
+  gate.classList.add('tall');birdsBtn.hidden=true}
 function enter(){clearTimeout(timer);clearTimeout(chirper);gate.hidden=true;scene.hidden=birdsBtn.hidden=true;street.hidden=false;scrollTo(0,0);
   if(!document.getElementById('group').hidden)group();
   const h=street.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true})}
-const profBtn=btn('👤 My profile and roles',profile);profBtn.id='prof';street.querySelector('.practice').after(profBtn);
+const profBtn=btn('👤 My profile and roles',profile);profBtn.id='prof';street.querySelector('.practice').after(profBtn);const lookBtn=btn('🎨 Change the look',()=>{who='me';look(enter)});lookBtn.id='look';profBtn.after(lookBtn);
 splash();
 })();
 </script></body></html>
