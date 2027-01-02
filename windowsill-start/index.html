@@ -104,8 +104,8 @@ const end=door(h),path=[{x:200,y:at.y},{x:200,y:end.y},end];
 const arrive=()=>{if(h===mine){card('My house',[mine.place?'Your family sees: '+mine.place.label+'.':'You are home.']);return}
 if(h.place){card(h.name+' is out',['📍 '+h.place.label+(h.place.note?'. '+h.place.note:'')],'💌 Leave a note',()=>note(h));const v=el('button','📹 Video call (pretend)');v.onclick=()=>tryCall(h);$('#card').append(v);return}card(h.name,['Feeling: '+MOODS[h.mood].text+'.','Windowsill says: '+STATUS[h.st].text+'.'],'Knock on the door',()=>knock(h))};
 if(still){place(end);arrive();return}
-card('Walking to '+h.name,['A few steps down the street.']);
-let last=performance.now();const step=now=>{const d=Math.min(now-last,50)*.22;last=now;const to=path[0],dx=to.x-at.x,dy=to.y-at.y,dist=Math.hypot(dx,dy);
+card('Walking to '+h.name,['A few steps down the street.']);const trip=$('#card h2');
+let last=performance.now();const step=now=>{if(!trip.isConnected)return;const d=Math.min(now-last,50)*.22;last=now;const to=path[0],dx=to.x-at.x,dy=to.y-at.y,dist=Math.hypot(dx,dy);
 if(dist<=d){place(to);path.shift()}else place({x:at.x+dx/dist*d,y:at.y+dy/dist*d});
 if(path.length)timer=requestAnimationFrame(step);else arrive()};timer=requestAnimationFrame(step)}
 function knock(h){if(h.mood==='sleep'||h.st==='rest'||h.st==='quiet'){card(h.name,['Knock, knock.','No answer for now. In the real app your knock would wait on their windowsill.','Pretend knock. Nothing was sent.'],'Walk home',()=>walk(mine));const n=el('button','💌 Leave a note');n.onclick=()=>note(h);$('#card').append(n);return}
@@ -268,7 +268,7 @@ let goBack=null,armed=false;
 function setBack(fn){goBack=fn;if(fn&&!armed){history.pushState({w:1},'');armed=true}}
 addEventListener('popstate',()=>{armed=false;const call=document.getElementById('call');
   if(call.open){call.close();setBack(goBack);return}if(goBack)goBack();else history.back()});
-function show(...nodes){clearTimeout(timer);const was=gate.classList.contains('lively');gate.classList.remove('screen','tall');gate.hidden=false;street.hidden=true;
+function show(...nodes){clearTimeout(timer);cancelAnimationFrame(timer);if(document.querySelector('#card h2')?.textContent.startsWith('Walking to'))document.getElementById('card').replaceChildren(el('p','Tap a face or a house to walk over.'));const was=gate.classList.contains('lively');gate.classList.remove('screen','tall');gate.hidden=false;street.hidden=true;
   const lively=!nodes[0].classList.contains('logo');gate.classList.toggle('lively',lively);scene.hidden=birdsBtn.hidden=!lively;
   if(lively){const panel=el('div','','panel');panel.append(...nodes);gate.replaceChildren(el('div','Windowsill','sign'),lane(),panel);if(ctx)chirp()}else gate.replaceChildren(...nodes);
   void gate.offsetWidth;if(!was||!lively)gate.classList.add('screen');
