@@ -308,7 +308,7 @@ function owner(name){members[0][1]='Porch Keeper';for(const m of members.slice(1
   const draw=()=>{const mine=field('What does your family call you?',nick);mine.querySelector('input').oninput=e=>nick=e.target.value;
   show(el('h2','You are the Porch Keeper'),el('p',name+' is yours (Tier 1). Invite your family. Once they are in, make someone a Porch Helper (Tier 2) in My profile.'),mine,
   ...inviteBox(draw),el('p','This practice street already has a made up family so you can look around.'),btn('Walk into my neighborhood',enter,'main'));setBack(start)};draw()}
-function profile(){const mine=field('What does your family call you?',nick);mine.querySelector('input').oninput=e=>nick=e.target.value;
+function profile(){const again=!gate.hidden&&gate.querySelector('h2')?.textContent==='My profile',y=scrollY,gy=gate.scrollTop,at0=[...gate.querySelectorAll('button')].indexOf(document.activeElement);const mine=field('What does your family call you?',nick);mine.querySelector('input').oninput=e=>nick=e.target.value;
   const role=myRole(),boss=role==='Porch Keeper';
   const people=members.map((m,i)=>{const r=el('div','','person'),t=el('div');t.append(el('strong',i?m[0]:(nick||'You')),el('small',TIER[m[1]]+': '+m[1]));r.append(t);
     if(boss&&i){r.append(btn(m[1]==='Neighbor'?'Make Helper':'Make Neighbor',()=>{m[1]=m[1]==='Neighbor'?'Porch Helper':'Neighbor';profile()}));
@@ -316,15 +316,15 @@ function profile(){const mine=field('What does your family call you?',nick);mine
     if(i&&(boss||(role==='Porch Helper'&&m[1]==='Neighbor'))){const x=btn('Remove',()=>{if(x.dataset.sure){members.splice(i,1);profile()}else{x.dataset.sure=1;x.textContent='Tap again to remove'}});r.append(x)}return r});
   const lead=role!=='Neighbor',waiting=asks.map((a,i)=>{const r=el('div','','person'),t=el('div');t.append(el('strong',a[0]),el('small','Says: '+a[1]+(lead?'':'. Waiting for the Keeper or a Helper.')));r.append(t);
     if(lead)r.append(btn('Approve',()=>{members.push([a[0],'Neighbor']);asks.splice(i,1);profile()}),btn('No',()=>{asks.splice(i,1);profile()}));return r});
-  if(lead&&!asks.length&&!members.some(m=>m[0]==='Nia'))waiting.push(el('p','No one is waiting.'),btn('Pretend Nia asks to join',()=>{asks.push(['Nia','cousin of Mama']);profile()}));
+  if(lead&&!asks.length&&![...members,...invited.map(p=>[p.n]),...asks].some(m=>m[0].toLowerCase()==='nia'))waiting.push(el('p','No one is waiting.'),btn('Pretend Nia asks to join',()=>{asks.push(['Nia','cousin of Mama']);profile()}));
   const del=btn('Delete my account (pretend)',()=>{if(del.dataset.sure)location.reload();else{del.dataset.sure=1;del.textContent='Tap again to delete. This starts over.'}});
   show(el('h2','My profile'),el('p','You are '+TIER[role]+': '+role+'.'),btn('🎨 Change my look',()=>{who='me';look(profile)}),mine,el('h3','Who is in my neighborhood'),
     el('p',boss?'Only people already in can be given a role.':'Only the Porch Keeper changes roles.'),...people,el('h3','Waiting for a yes'),...waiting,...inviteBox(profile),
-    btn('Privacy',()=>privacy(profile)),btn('Sign out',signOn),del,btn('Back to my street',enter,'main'));setBack(enter)}
+    btn('Privacy',()=>privacy(profile)),btn('Sign out',signOn),del,btn('Back to my street',enter,'main'));setBack(enter);if(again){scrollTo(0,y);gate.scrollTop=gy;const all=gate.querySelectorAll('button');if(at0>=0&&all.length)all[Math.min(at0,all.length-1)].focus({preventScroll:true})}}
 function join(){const who=field('Who are you related to',''),nick=field('What does your family call you?','');
   show(el('h2','Join with an invite'),note(),field('Invite code','FAMILY',true),nick,who,
   btn('Ask to join',()=>{show(el('h2','Waiting for approval'),el('p','Pretend request. In the real app the Porch Keeper or a Helper would say yes or no.'),
-  btn('Peek at the practice street',()=>{members[0][1]='Neighbor';const bea=members.find(m=>m[0]==='Grandma Bea');if(bea)bea[1]='Porch Keeper';enter()},'main'),btn('Back to sign on',signOn));setBack(join)}),btn('Back',choose));setBack(choose)}
+  btn('Peek at the practice street',()=>{const next=members.find(m=>m[0]==='Grandma Bea')||members[1];if(next){for(const m of members)if(m[1]==='Porch Keeper')m[1]='Neighbor';members[0][1]='Neighbor';next[1]='Porch Keeper'}enter()},'main'),btn('Back to sign on',signOn));setBack(join)}),btn('Back',choose));setBack(choose)}
 const SKINS=[['Deep','#4a2a1c'],['Brown','#6b4430'],['Warm brown','#8f5a3a'],['Tan','#a86f4a'],['Light tan','#c68a62'],['Light','#f0c4a0'],['Fair','#fbdcc2']];
 const COLORS=[['Red','#c8553d'],['Blue','#3d6fa8'],['Green','#3f8f6b'],['Gold','#ffc95c'],['Purple','#8a5aa6'],['Pink','#e27fa6'],['Teal','#2a9d9f'],['Charcoal','#3b3b46']];
 const TOPS=[['Black','#1b1210'],['Dark brown','#3a2416'],['Auburn','#7a3f1e'],['Blonde','#e5bd62'],['Silver','#d8d4cf'],['Blue','#3d6fa8'],['Pink','#e27fa6']];
@@ -338,7 +338,7 @@ function look(back){const h=HOMES.find(x=>x.id===who),box=el('div','','mirror'),
   const paint=()=>{face(h,svg);svg.querySelectorAll('[fill="url(#shine)"]').forEach(e=>e.remove())};paint();
   const set=(key,value)=>{h[key]=value;paint();redraw(h)};
   show(el('h2','Change the look'),box,
-    choices('Whose look',HOMES.map(x=>[x.id==='me'?'Me':x.name,x.id]),who,id=>{who=id;look(back);gate.querySelector('.picks [aria-pressed=true]').focus({preventScroll:true})}),
+    choices('Whose look',HOMES.filter(x=>x===mine||members.some(m=>m[0]===x.name)).map(x=>[x.id==='me'?'Me':x.name,x.id]),who,id=>{who=id;look(back);gate.querySelector('.picks [aria-pressed=true]').focus({preventScroll:true})}),
     choices('Skin tone',SKINS,h.skin,v=>set('skin',v),true),choices('Blob color',COLORS,h.body,v=>{h.kit=null;set('body',v)},true),
     choices('Top dot',TOPS,h.hair,v=>set('hair',v),true),choices('Cheeks',CHEEKS,h.cheek||'',v=>set('cheek',v),true),
     choices('Freckles',[['Off',false],['On',true]],!!h.freckles,v=>set('freckles',v)),choices('Glasses',[['Off',false],['On',true]],!!h.glasses,v=>set('glasses',v)),
@@ -350,7 +350,9 @@ function enter(){clearTimeout(timer);clearTimeout(chirper);gate.hidden=true;scen
 const profBtn=btn('👤 My profile and roles',profile);profBtn.id='prof';street.querySelector('.practice').after(profBtn);const lookBtn=btn('🎨 Change the look',()=>{who='me';look(enter)});lookBtn.id='look';profBtn.after(lookBtn);
 const newcomers=el('div');newcomers.id='newcomers';newcomers.hidden=true;document.getElementById('street').after(newcomers);
 function settle(){const inNow=new Set(members.map(m=>m[0]));
-  for(const h of HOMES){if(h===mine)continue;const here=inNow.has(h.name),d=here?'':'none';h.face.parentNode.style.display=d;h.chip.closest('button').hidden=!here;if(h.tag)h.tag.style.display=d}
+  for(const h of HOMES){if(h===mine)continue;const here=inNow.has(h.name),d=here?'':'none';h.face.parentNode.style.display=d;h.chip.closest('button').hidden=!here;if(h.tag)h.tag.style.display=d;if(h.note)h.note.style.display=d}
+  document.getElementById('pick').hidden=true;document.getElementById('phone').setAttribute('aria-expanded','false');
+  if(target&&target!==mine&&!inNow.has(target.name)){cancelAnimationFrame(timer);reset();target=null;place(door(mine));document.getElementById('card').replaceChildren(el('p','Tap a face or a house to walk over.'))}
   const extra=members.slice(1).map(m=>m[0]).filter(n=>!HOMES.some(h=>h.name===n));newcomers.hidden=!extra.length;newcomers.replaceChildren(el('h2','Just moved in'));
   extra.forEach((n,i)=>{const b=btn('',()=>{const c=document.getElementById('card');card(n,['Just moved in next door.','Pretend neighbor. Nothing was sent.'],'Say hello (pretend)',()=>card(n,['"Hey! Good to be on the street."','Practice reply. Nothing was sent.']));c.scrollIntoView({block:'nearest'})}),
       svg=sv('svg',{viewBox:'0 0 86 80','aria-hidden':'true'},b),color=COLORS[(i+4)%COLORS.length][1];
